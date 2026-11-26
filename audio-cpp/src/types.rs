@@ -419,6 +419,19 @@ pub enum ModelFamily {
     /// 编译；task 为 `tts` 仅离线；内置 M2/F2 两个音色，支持长文本；
     /// 请求选项 `voice_id`/`speed`/`semitone_shift`/`pitch_shift`/`language`）
     TinyVoca,
+    /// kale-tts-1（kale-tts-1-nano 7.5M / tiny 45.7M 英文 TTS，社区模型；
+    /// 10 个预置音色（8 美音 + 2 英音），自带词表前端（eSpeak-ng 仅读数字与
+    /// 生词）；CMake target `kale_tts`，用 `model-kale-tts` feature 编译；
+    /// task 为 `tts` 仅离线，en-us/en-gb；请求选项 `voice_id`/`speed`/`seed`/
+    /// `text_chunk_mode`/`text_chunk_size` 与 `phonemes`（数组选项，本仓 shim
+    /// 暂不可达），会话选项 `espeak_library_path`/`espeak_data_path`）
+    KaleTts,
+    /// VoxMel（连续 wavelet-factorized 自回归 TTS + 参考音频克隆；CMake target
+    /// `voxmel_tts`，用 `model-voxmel-tts` feature 编译；task 为 `tts`/`clon`
+    /// 仅离线，en/zh；请求选项 `seed`/`reference_text`/`guidance_scale`/
+    /// `speaker_guidance_scale`/`num_inference_steps`/`text_chunk_size` 等，
+    /// 会话选项 `weight_type`/`attention`）
+    VoxmelTts,
 
     // ---- 说话人分离 / 语音转换 / 音乐生成 ----
     /// SortFormer 说话人分离（Diar）
@@ -491,6 +504,11 @@ pub enum ModelFamily {
     /// task 为 `midi` 仅离线；请求选项 `output_format`（midi/json）/
     /// `note_boundary_threshold`/`word_boundary_threshold`/`word_durations_file`）
     Rosvot,
+    /// Dettato（28M 多乐器音频转 MIDI，实验性：音符检测 + evidence 修复 +
+    /// 乐器分组 + 鼓转录；CMake target `dettato`，用 `model-dettato` feature
+    /// 编译；task 为 `midi` 仅离线，语言 `music`；请求选项 `output_format`
+    /// （midi/json），会话选项 `window_hop_sec`）
+    Dettato,
     /// Voxtral Realtime
     VoxtralRealtime,
     /// Voxtral 4B TTS（Mistral Ministral 系自回归 + 流匹配 TTS，内置 20 个预置音色；
@@ -509,6 +527,12 @@ pub enum ModelFamily {
     /// 传权重文件或其所在目录（权重需另行下载，非内嵌），另须经 `load_options`
     /// 传 `{"utility":"<工具 ID>"}`（如 `"rnnoise"`）指定实现）
     BuiltinAudioUtils,
+    /// Voice Isolator v1（Inworld 48kHz 人声隔离：因果 realtime 检查点支持
+    /// 流式、two-sided offline 检查点仅离线；CMake target `voice_isolator`，
+    /// 用 `model-voice-isolator` feature 编译；task 为 `s2s`，离线+流式，
+    /// 语言无关；会话选项 `weight_type`/`attention_cache_type`/`lookahead_frames`/
+    /// `block_frames`/`audio_chunk_duration_sec`/`audio_chunk_overlap_sec`）
+    VoiceIsolator,
     /// ControlFoley（可控电影音效生成）
     ControlFoley,
     /// MOSS-SoundEffect v2（en/zh 文本转音效：Qwen3 文本编码器、Wan 音频 DiT
@@ -1095,6 +1119,20 @@ impl ModelFamily {
             ("ast_audioset", ModelFamily::AstAudioset),
             ("ast-audioset", ModelFamily::AstAudioset),
             ("audioset", ModelFamily::AstAudioset),
+            // d09b2d78 新增 4 族：与既有关键词无前缀吞并冲突，各收族名、
+            // 连字符写法与上游权重目录名（kale-tts-1 / voice-isolator /
+            // VoxMel-TTS / Dettato）。不收裸 "voice"（会误伤 vibevoice）。
+            ("kale_tts", ModelFamily::KaleTts),
+            ("kale-tts", ModelFamily::KaleTts),
+            ("kaletts", ModelFamily::KaleTts),
+            ("voxmel_tts", ModelFamily::VoxmelTts),
+            ("voxmel-tts", ModelFamily::VoxmelTts),
+            ("voxmeltts", ModelFamily::VoxmelTts),
+            ("voxmel", ModelFamily::VoxmelTts),
+            ("voice_isolator", ModelFamily::VoiceIsolator),
+            ("voice-isolator", ModelFamily::VoiceIsolator),
+            ("voiceisolator", ModelFamily::VoiceIsolator),
+            ("dettato", ModelFamily::Dettato),
         ];
         KEYWORDS
             .iter()
@@ -1193,6 +1231,8 @@ impl ModelFamily {
             ModelFamily::Zonos3 => "zonos3",
             ModelFamily::M5Tts => "m5_tts",
             ModelFamily::TinyVoca => "tiny_voca",
+            ModelFamily::KaleTts => "kale_tts",
+            ModelFamily::VoxmelTts => "voxmel_tts",
             ModelFamily::MinimaxH3 => "minimax_h3",
             ModelFamily::Sanotts => "sanotts",
             ModelFamily::SoproTts => "sopro_tts",
@@ -1226,12 +1266,14 @@ impl ModelFamily {
             ModelFamily::MagentaRealtime2 => "magenta_realtime_2",
             ModelFamily::Sheetsage2 => "sheetsage2",
             ModelFamily::Rosvot => "rosvot",
+            ModelFamily::Dettato => "dettato",
             ModelFamily::VoxtralRealtime => "voxtral_realtime",
             ModelFamily::VoxtralTts => "voxtral_tts",
             ModelFamily::Audiosr => "audiosr",
             ModelFamily::Apollo => "apollo",
             ModelFamily::Universr => "universr",
             ModelFamily::BuiltinAudioUtils => "builtin_audio_utils",
+            ModelFamily::VoiceIsolator => "voice_isolator",
             ModelFamily::ControlFoley => "controlfoley",
             ModelFamily::MossSoundeffect => "moss_soundeffect",
             ModelFamily::MidashEnglmGen => "midashenglm_gen",
@@ -1369,6 +1411,8 @@ impl From<&str> for ModelFamily {
             "piper_tts" => ModelFamily::PiperTts,
             "kitten_tts" => ModelFamily::KittenTts,
             "kitten_tts2" => ModelFamily::KittenTts2,
+            "kale_tts" | "kale-tts" => ModelFamily::KaleTts,
+            "voxmel_tts" | "voxmel-tts" | "voxmeltts" => ModelFamily::VoxmelTts,
             "plapre" => ModelFamily::Plapre,
             "plapre_3" | "plapre-3" => ModelFamily::Plapre,
             "kugelaudio" => ModelFamily::Kugelaudio,
@@ -1432,6 +1476,7 @@ impl From<&str> for ModelFamily {
             "magenta-realtime-2" => ModelFamily::MagentaRealtime2,
             "sheetsage2" => ModelFamily::Sheetsage2,
             "rosvot" => ModelFamily::Rosvot,
+            "dettato" => ModelFamily::Dettato,
             "voxtral_realtime" => ModelFamily::VoxtralRealtime,
             "voxtral_tts" => ModelFamily::VoxtralTts,
             "voxtral-tts" => ModelFamily::VoxtralTts,
@@ -1439,6 +1484,7 @@ impl From<&str> for ModelFamily {
             "apollo" => ModelFamily::Apollo,
             "universr" => ModelFamily::Universr,
             "builtin_audio_utils" => ModelFamily::BuiltinAudioUtils,
+            "voice_isolator" | "voice-isolator" | "voiceisolator" => ModelFamily::VoiceIsolator,
             "controlfoley" => ModelFamily::ControlFoley,
             "moss_soundeffect" => ModelFamily::MossSoundeffect,
             "moss-soundeffect" => ModelFamily::MossSoundeffect,
@@ -1973,6 +2019,8 @@ mod tests {
             Zonos3,
             M5Tts,
             TinyVoca,
+            KaleTts,
+            VoxmelTts,
             MinimaxH3,
             Sanotts,
             SoproTts,
@@ -2007,12 +2055,14 @@ mod tests {
             MagentaRealtime2,
             Sheetsage2,
             Rosvot,
+            Dettato,
             VoxtralRealtime,
             VoxtralTts,
             Audiosr,
             Apollo,
             Universr,
             BuiltinAudioUtils,
+            VoiceIsolator,
             ControlFoley,
             MossSoundeffect,
             MidashEnglmGen,
@@ -2569,6 +2619,29 @@ mod tests {
                 "Granite-Speech-5.0-470M-TurboCTC-GGUF/granite-speech-5.0-470m-turboctc-q8_0.gguf"
             ),
             Some(ModelFamily::Granite5Asr)
+        );
+        // ---- d09b2d78 新增 4 族：按上游真实权重名/目录名校验 ----
+        assert_eq!(
+            ModelFamily::from_path("kale-tts-1-GGUF/kale-tts-1-nano-f32.gguf"),
+            Some(ModelFamily::KaleTts)
+        );
+        assert_eq!(
+            ModelFamily::from_path("VoxMel-TTS-GGUF/voxmel-tts-0.6b-q8_0.gguf"),
+            Some(ModelFamily::VoxmelTts)
+        );
+        assert_eq!(
+            ModelFamily::from_path("voice-isolator-GGUF/voice-isolator-realtime-f32.gguf"),
+            Some(ModelFamily::VoiceIsolator)
+        );
+        assert_eq!(
+            ModelFamily::from_path("Dettato-GGUF/dettato-f16.gguf"),
+            Some(ModelFamily::Dettato)
+        );
+        // 反向断言：新关键词未收裸 "voice"，既有 VibeVoice 文件名不受影响
+        // （既有关键词表把带连字符的 vibevoice-asr 判为 Vibevoice）。
+        assert_eq!(
+            ModelFamily::from_path("vibevoice-asr-q8_0.gguf"),
+            Some(ModelFamily::Vibevoice)
         );
         // 无法识别
         assert_eq!(ModelFamily::from_path("my-weights.gguf"), None);

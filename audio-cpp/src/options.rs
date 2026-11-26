@@ -80,7 +80,9 @@ pub mod request {
     pub const STYLE: &str = "style";
     /// YuE2 歌词（必填；与请求顶层 `text` 等价，见 `Request::tts`）。
     pub const LYRICS: &str = "lyrics";
-    /// 采样种子（YuE2 等生成族）。
+    /// 采样种子（YuE2 等生成族）。`-1` 表示每次请求随机取
+    /// `0..2147483647`（上游 CLI/server/C API 统一语义；本仓 shim 在
+    /// prepare/run 前解析，prepare 与随后的 run 使用同一次解析的种子）。
     pub const SEED: &str = "seed";
     /// 解码最大长度（如 SheetSage2、Moonshine）。
     pub const MAX_TOKENS: &str = "max_tokens";

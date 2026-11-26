@@ -153,3 +153,7 @@ tiny_voca	Tiny Voca 4.5M 参数英文 TTS（社区）：自带 dizione 音素化
 rosvot	ROSVOT 歌声转符号谱（supported）：音符音高/时值与词对齐 MIDI 转写，ROSVOT + RWBD + RMVPE 三模型，输出 MIDI 或 JSON 音符事件。
 soulx_singer	SoulX-Singer 歌唱生成（supported）：参考音频条件的歌唱合成（SVS）与歌唱 voice conversion（SVC），zh/en/yue，支持 MIDI 乐谱控制。
 granite_speech5	IBM Granite Speech 5.0 2B 自回归多语 ASR + 语音翻译（社区）：Conformer 编码器 + Q-Former 投影 + Granite 文本解码器，en/fr/de/es/pt/ja，翻译目标另支持 it/zh，仅离线。
+dettato	Dettato 28M 音频转 MIDI（实验性）：多乐器音符检测 + evidence 修复 + 乐器分组 + 鼓转录，输出多轨 MIDI 或 JSON 音符事件，仅离线。
+kale_tts	kale-tts-1 英文 TTS（社区）：nano 7.5M / tiny 45.7M，10 个预置音色，自带词表前端、eSpeak-ng 仅读数字与生词，仅离线。
+voice_isolator	Voice Isolator v1（Inworld 48kHz 人声隔离）：realtime 因果检查点支持离线+流式（可调 lookahead），offline 双向检查点仅离线，语言无关。
+voxmel_tts	VoxMel 0.6B 语音合成（supported）：连续 wavelet-factorized 自回归 TTS + 参考音频克隆，en/zh，仅离线。

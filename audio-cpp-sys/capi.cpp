@@ -3,6 +3,7 @@
 #include "engine/framework/core/backend.h"
 #include "engine/framework/io/json.h"
 #include "engine/framework/runtime/model.h"
+#include "engine/framework/runtime/options.h"
 #include "engine/framework/runtime/registry.h"
 #include "engine/framework/runtime/session.h"
 
@@ -62,6 +63,10 @@ struct audiocpp_session {
     std::string family;
     std::string task_kind;
     std::string run_mode;
+    // seed=-1 的解析结果缓存：键为请求 JSON 原文。显式 prepare 后以同一请求
+    // 执行时复用同一随机种子（与上游 C API 的 PreparedSeed 语义一致）。
+    std::string prepared_request_json;
+    std::string prepared_seed;
 };
 
 /* ------------------------------------------------------------------ */
@@ -766,6 +771,27 @@ static TaskRequest parse_task_request(const json::Value & root) {
     return request;
 }
 
+// 解析请求并把 seed=-1 解析为随机整数（上游 CLI/server/C API 的统一语义）。
+// 同一请求 JSON 在显式 prepare 与随后 run 之间复用同一解析结果；请求变化
+// 或会话 reset 后重新抽取。
+static TaskRequest parse_request_with_seed(audiocpp_session & session,
+                                           const json::Value & root,
+                                           const char * request_json) {
+    auto request = parse_task_request(root);
+    const auto seed = request.options.find("seed");
+    if (seed == request.options.end() || seed->second != "-1") {
+        return request;
+    }
+    if (session.prepared_request_json == request_json && !session.prepared_seed.empty()) {
+        seed->second = session.prepared_seed;
+    } else {
+        engine::runtime::resolve_random_seed(request.options);
+        session.prepared_request_json = request_json;
+        session.prepared_seed = seed->second;
+    }
+    return request;
+}
+
 /* ------------------------------------------------------------------ */
 /* 注册表                                                               */
 /* ------------------------------------------------------------------ */
@@ -1119,7 +1145,7 @@ int audiocpp_session_prepare(audiocpp_session * session, const char * request_js
     }
     try {
         const json::Value root = json::parse(request_json);
-        const auto request = parse_task_request(root);
+        auto request = parse_request_with_seed(*session, root, request_json);
         session->storage->prepare(engine::runtime::build_preparation_request(request));
         return 0;
     } catch (const std::exception & ex) {
@@ -1148,9 +1174,12 @@ int audiocpp_session_run_offline(audiocpp_session * session,
             return -1;
         }
         const json::Value root = json::parse(request_json);
-        const auto request = parse_task_request(root);
+        auto request = parse_request_with_seed(*session, root, request_json);
         session->storage->prepare(engine::runtime::build_preparation_request(request));
         const TaskResult result = offline->run(request);
+        // 一次执行消费本次解析结果；下次执行（未重新 prepare）重新抽签。
+        session->prepared_request_json.clear();
+        session->prepared_seed.clear();
         if (out_json != nullptr) {
             return dup_out(out_json, json::stringify(dump_task_result(result)),
                            "audiocpp_session_run_offline");
@@ -1213,9 +1242,11 @@ int audiocpp_session_start(audiocpp_session * session, const char * request_json
             return -1;
         }
         const json::Value root = json::parse(request_json);
-        const auto request = parse_task_request(root);
+        auto request = parse_request_with_seed(*session, root, request_json);
         session->storage->prepare(engine::runtime::build_preparation_request(request));
         streaming->start_stream(request);
+        session->prepared_request_json.clear();
+        session->prepared_seed.clear();
         return 0;
     } catch (const std::exception & ex) {
         set_last_error(ex.what());
@@ -1308,6 +1339,8 @@ int audiocpp_session_reset(audiocpp_session * session) {
         if (streaming != nullptr) {
             streaming->reset();
         }
+        session->prepared_request_json.clear();
+        session->prepared_seed.clear();
         return 0;
     } catch (const std::exception & ex) {
         set_last_error(ex.what());

@@ -9,6 +9,20 @@
 
 ## [未发布]
 
+### 新增
+
+- 跟进上游 audio.cpp（submodule 从 `5e7273db` 前进到 `d09b2d78`），新增 4 个模型族（全量 loader 族 151 → 155，完整清单见 [模型目录](docs/models.md)）：
+  - `dettato`：Dettato 28M 多乐器音频转 MIDI（音符检测 + 证据修复 + 乐器分组 + 鼓转录；task `midi` 仅离线；feature `model-dettato`）。
+  - `kale_tts`：kale-tts-1 nano/tiny 英文 TTS，10 个预置音色、自带词表前端（task `tts` 仅离线；feature `model-kale-tts`）。
+  - `voice_isolator`：Inworld Voice Isolator v1 48kHz 人声隔离，realtime 检查点支持流式（task `s2s`，离线+流式；feature `model-voice-isolator`）。
+  - `voxmel_tts`：VoxMel 0.6B 连续自回归 TTS + 参考音频克隆（task `tts`/`clon` 仅离线，en/zh；feature `model-voxmel-tts`）。
+- `ModelFamily` 新增对应枚举变体与 `from_path()` 识别；`TaskKind` 无需变化（以上复用既有 `midi`/`tts`/`clon`/`s2s`）。
+
+### 变更
+
+- 请求选项 `seed=-1` 现按上游统一语义解析为每次请求随机的整数（`0..2147483647`），与 CLI/server/C API 一致；prepare 与随后的 run 使用同一次解析结果。
+- 上游行为随 submodule 升级带入：Silero VAD 离线推理接受任意采样率；KittenTTS 2 Mini 与新音色、Phonon 40M 法语/多语包、服务器 CLI 配置覆盖、chinese 文本与 NEON iSTFT 修复等；选项均经通用字符串透传，serde 结构向后兼容。`kale_tts` 与 `kitten_tts` 的 `phonemes` 为数组选项（`string_list`），本仓 shim 暂不支持数组选项（与既有 `kokoro` 缺口相同）。
+
 ## [0.10.0] - 2026-11-20
 
 ### 新增

@@ -11,7 +11,7 @@
 > GGUF 加载时通常须**显式传 `family_hint`**（引擎自动探测可能误判），用法见 [audio-cpp/README.md](../audio-cpp/README.md)。
 > 上游“状态”为 audio.cpp 的成熟度标注：稳定（`supported`）/ 实验（`experimental`）/ 社区（`community`）/ 测试（`testing`）/ 开发中（`wip`），仅供参考。
 
-共收录 **151** 个上游模型族，另有 **2** 个内置 VAD 模型（随引擎编译、权重已 vendored，无需下载）。
+共收录 **155** 个上游模型族，另有 **2** 个内置 VAD 模型（随引擎编译、权重已 vendored，无需下载）。
 
 ## 内置模型（开箱即用，无需下载权重）
 
@@ -25,10 +25,10 @@
 | 分类 | 数量 | 跳转 |
 |---|---|---|
 | 语音识别（ASR） | 39 | [跳转](#cat-asr) |
-| 语音合成（TTS） | 56 | [跳转](#cat-tts) |
+| 语音合成（TTS） | 58 | [跳转](#cat-tts) |
 | 语音转换 / 声音克隆（VC） | 5 | [跳转](#cat-voice_conversion) |
 | 语音分析（VAD · 说话人分离 · 对齐 · 分类 · 唤醒 · 轮次检测） | 9 | [跳转](#cat-speech_analysis) |
-| 音频工具（降噪 / 修复 / 超分 / 源分离 / 转谱） | 25 | [跳转](#cat-audio_tools) |
+| 音频工具（降噪 / 修复 / 超分 / 源分离 / 转谱） | 27 | [跳转](#cat-audio_tools) |
 | 音频与音乐生成 | 14 | [跳转](#cat-audio_generation) |
 | 其他社区模型 | 3 | [跳转](#cat-community) |
 
@@ -104,12 +104,13 @@
 | `fish_audio` | Fish Audio S2 Pro | `tts` `clon` | 离线 + 流式 | 80+ 种语言 | 稳定（supported） | `model-fish-audio` | Fish Audio S2 Pro 语音合成，覆盖 80+ 语言，自动语种处理，支持行内韵律/情感控制与短参考快速克隆。 |
 | `fish_drama3` | Fish Audio Drama 3 | `tts` `clon` | 离线 + 流式 | 自动检测 | 实验（experimental） | `model-fish-drama3` | Fish Audio Drama 3 原生 MoE 语音生成、声音克隆与续写。 |
 | `glm_tts` | GLM-TTS | `tts` `clon` | 离线 | zh, en | 社区（community） | — | 社区中英零样本合成与克隆：原生 Llama + Whisper-VQ + Flow/DiT + CAMPPlus + HiFT。 |
-| `gradium_phonon` | Gradium Phonon | `tts` | 离线 + 流式 | en | 实验（experimental） | `model-gradium-phonon` | Gradium Phonon 31M 英文 TTS（复用 PocketTTS 运行时）：Mimi codec + flow 声学模型，预置 default 音色，支持导出/复用 voice state 与流式输出。 |
+| `gradium_phonon` | Gradium Phonon | `tts` | 离线 + 流式 | en, fr, de, es, pt | 实验（experimental） | `model-gradium-phonon` | Gradium Phonon 31M 英文 TTS（复用 PocketTTS 运行时）：Mimi codec + flow 声学模型，预置 default 音色，支持导出/复用 voice state 与流式输出。 |
 | `higgs_audio_tts` | Higgs Audio v3 TTS | `tts` `clon` | 离线 + 流式 | 100+ 种语言 | 稳定（supported） | — | Boson AI 对话式 TTS，覆盖 100+ 语言，零样本克隆，行内控制情感、风格、韵律、停顿与音效。 |
 | `index_tts2` | IndexTTS2 | `tts` `clon` | 离线 + 流式 | zh, en, ja, es, ar | 稳定（supported） | — | IndexTTS2 零样本 TTS：克隆、情感-说话人解耦、文本或音频情感控制、显式时长控制；v2 覆盖中英，v2.5 增加日/西/阿等多语 tiktoken 分词。 |
 | `inflect_v2` | Inflect Micro v2 | `tts` | 离线 | en | 社区（community） | — | 紧凑英文 VITS TTS，原生 GGML 推理 + 外部 eSpeak-ng 音素化。 |
 | `irodori_tts` | Irodori-TTS | `tts` `clon` `vdes` | 离线 + 流式 | ja | 稳定（supported） | `model-irodori-tts` | 日语 TTS：基于 RF-DiT 连续音频潜表示，支持零样本克隆、自动时长预测、多模态声音设计与 emoji 风格控制。 |
-| `kitten_tts` | KittenTTS Mini 0.8 | `tts` | 离线 | en | 社区（community） | `model-kitten-tts` | KittenTTS Mini 0.8 英文 TTS，8 个内置音色，共享 eSpeak-ng 音素化。 |
+| `kale_tts` | kale-tts-1 | `tts` | 离线 | en-us, en-gb | 社区（community） | `model-kale-tts` | kale-tts-1 英文 TTS（社区）：nano 7.5M / tiny 45.7M，10 个预置音色，自带词表前端、eSpeak-ng 仅读数字与生词，仅离线。 |
+| `kitten_tts` | KittenTTS | `tts` | 离线 | en, de, es, it, pt, ru, hi, fr …（共 16 种） | 社区（community） | `model-kitten-tts` | KittenTTS Mini 0.8 英文 TTS，8 个内置音色，共享 eSpeak-ng 音素化。 |
 | `kitten_tts2` | Kitten TTS 2 | `tts` `clon` | 离线 | en, ar, zh, fr, de, hi, it, pt …（共 16 种） | 实验（experimental） | `model-kitten-tts2` | Kitten TTS 2 多语生成：Qwen3 语音生成 + S3 meanflow 解码 + 参考音频克隆。 |
 | `kokoro_tts` | Kokoro 82M | `tts` | 离线 + 流式 | en-us, en-gb, es, fr-fr, hi, it, ja, pt-br, zh | 社区（community） | `model-kokoro-tts` | Kokoro 82M 多语 TTS，54 个预置音色，优化 CPU 推理，共享 eSpeak-ng 音素化。 |
 | `kugelaudio` | KugelAudio-0-Open | `tts` `clon` | 离线 + 流式 | en, de, fr, es, it, pt, nl, pl …（共 23 种） | 实验（experimental） | `model-kugelaudio` | KugelAudio TTS，内置预置音色，支持增量音频输出。 |
@@ -139,6 +140,7 @@
 | `vieneu_v3_turbo` | VieNeu-TTS v3 Turbo | `tts` `clon` | 离线 | vi, en | 社区（community） | `model-vieneu-v3-turbo` | VieNeu-TTS v3 Turbo 端侧越/英 TTS（48kHz），3–5 秒参考即时克隆；文本输入为 SEA-G2P 音素。 |
 | `voxcpm1` | VoxCPM1 | `tts` `clon` | 离线 + 流式 | zh, en, ja, ko | 稳定（supported） | `model-voxcpm1` | OpenBMB VoxCPM 0.5B 无分词器 TTS，支持短参考克隆与流式输出（16kHz）。 |
 | `voxcpm2` | VoxCPM2 | `tts` `clon` `vdes` | 离线 + 流式 | ar, my, zh, 中文方言, da, nl, en, fi …（共 31 种） | 稳定（supported） | — | OpenBMB 无分词器 TTS：覆盖 30 语与 9 种中文方言，48kHz 输出，支持自然语言声音设计、可控短参考克隆与表现力风格引导。 |
+| `voxmel_tts` | VoxMel | `tts` `clon` | 离线 | en, zh | 稳定（supported） | `model-voxmel-tts` | VoxMel 0.6B 语音合成（supported）：连续 wavelet-factorized 自回归 TTS + 参考音频克隆，en/zh，仅离线。 |
 | `voxtral_tts` | Voxtral 4B TTS | `tts` | 离线 + 流式 | en, fr, es, de, it, pt, nl, ar, hi | 稳定（supported） | — | Mistral 基于 Ministral 的自回归 + 流匹配 TTS，内置 20 个预置音色。 |
 | `xtts_v2` | XTTS v2 | `tts` | 离线 | en, es, fr, de, it, pt, pl, tr …（共 17 种） | 社区（community） | `model-xtts-v2` | Coqui XTTS v2 跨语 TTS + 声音克隆：GPT-2 mel-code 生成器 + perceiver 条件重采样 + HiFi-GAN 解码器，覆盖 17 语。 |
 | `zipvoice` | ZipVoice | `tts` `clon` | 离线 + 流式 | en, zh | 社区（community） | `model-zipvoice` | 社区 ZipVoice / ZipVoice-Distill 流匹配 TTS：TTSZipformer 主干、按提示比例预测时长、带 t-shift 与无分类器引导的 Euler 求解器、Vocos mel-24kHz 声码。 |
@@ -190,6 +192,7 @@
 | `bs_roformer` | BS-RoFormer | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-roformer` | BS-RoFormer 音乐分离：在显式非重叠频带上估计人声，并从混音推导伴奏。 |
 | `builtin_audio_utils` | Built-in Audio Utilities | `s2s` | 离线 | 自动检测 | 实验（experimental） | `model-builtin-audio-utils` | 内置降噪 / 增强 / 超分工具（权重需另行下载）。 |
 | `controlfoley` | ControlFoley | `gen` | 离线 | 自动检测 | 实验（experimental） | `model-controlfoley` | 多模态 Foley 音效生成模型。 |
+| `dettato` | Dettato | `midi` | 离线 | 音乐 | 实验（experimental） | `model-dettato` | Dettato 28M 音频转 MIDI（实验性）：多乐器音符检测 + evidence 修复 + 乐器分组 + 鼓转录，输出多轨 MIDI 或 JSON 音符事件，仅离线。 |
 | `firered_vad` | FireRed VAD | `vad` | 离线 + 流式 | 语言无关 | 实验（experimental） | `model-firered-vad` | FireRed DFSMN 语音活动检测，含离线与因果 Stream-VAD 两种权重。 |
 | `htdemucs` | HTDemucs | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-demucs` | HTDemucs 音乐分离：波形+频谱 Transformer，分为人声 / 鼓 / 贝斯 / 伴奏。 |
 | `htdemucs_6stems` | HTDemucs 6-stem | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-demucs` | HTDemucs 6 轨分离：波形+频谱 Transformer，分为鼓 / 贝斯 / 人声 / 其他 / 吉他 / 钢琴。 |
@@ -210,6 +213,7 @@
 | `smart_turn` | Smart Turn v3.2 | `turn` | 离线 | 自动检测 | 稳定（supported） | `model-smart-turn` | Smart Turn v3.2 音频原生轮次完成检测（Whisper-Tiny 编码器 + 注意力池化分类）。 |
 | `tf_gridnet` | TF-GridNet | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-tf-gridnet` | TF-GridNet 时频重叠语音分离。 |
 | `universr` | UniverSR | `s2s` | 离线 | 语言无关 | 稳定（supported） | `model-universr` | UniverSR：复数 STFT 流匹配音频超分至 48kHz。 |
+| `voice_isolator` | Voice Isolator v1 | `s2s` | 离线 + 流式 | 语言无关 | 稳定（supported） | `model-voice-isolator` | Voice Isolator v1（Inworld 48kHz 人声隔离）：realtime 因果检查点支持离线+流式（可调 lookahead），offline 双向检查点仅离线，语言无关。 |
 
 <a id="cat-audio_generation"></a>
 
@@ -266,6 +270,7 @@
 - [`controlfoley`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/controlfoley.md) — ControlFoley
 - [`cosyvoice3`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/cosyvoice3.md) — CosyVoice3
 - [`crisperwhisper`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/crisperwhisper.md) — CrisperWhisper 2.0
+- [`dettato`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/dettato.md) — Dettato
 - [`dots_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/dots_tts.md) — DotTTS
 - [`earshot_vad`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/earshot_vad.md) — Earshot VAD
 - [`echo_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/echo_tts.md) — Echo-TTS
@@ -289,7 +294,8 @@
 - [`index_tts2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/index_tts2.md) — IndexTTS2
 - [`inflect_v2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/inflect_v2.md) — Inflect Micro v2
 - [`irodori_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/irodori_tts.md) — Irodori-TTS
-- [`kitten_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kitten_tts.md) — KittenTTS Mini 0.8
+- [`kale_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kale_tts.md) — kale-tts-1
+- [`kitten_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kitten_tts.md) — KittenTTS
 - [`kitten_tts2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kitten_tts2.md) — Kitten TTS 2
 - [`kokoro_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kokoro_tts.md) — Kokoro 82M
 - [`kroko_asr`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kroko_asr.md) — Kroko Community ASR
@@ -368,7 +374,9 @@
 - [`vibeasr`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/vibeasr.md) — VibeVoice-ASR-BitNet
 - [`vibevoice_asr`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/vibevoice_asr.md) — VibeVoice ASR
 - [`vieneu_v3_turbo`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/vieneu_v3_turbo.md) — VieNeu-TTS v3 Turbo
+- [`voice_isolator`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/voice_isolator.md) — Voice Isolator v1
 - [`voxcpm1`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/voxcpm1.md) — VoxCPM1
+- [`voxmel_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/voxmel_tts.md) — VoxMel
 - [`voxtral_realtime`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/voxtral_realtime.md) — Voxtral Mini 4B Realtime
 - [`voxtral_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/voxtral_tts.md) — Voxtral 4B TTS
 - [`whistle_asr`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/whistle_asr.md) — Whistle ASR

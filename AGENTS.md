@@ -125,14 +125,15 @@ AI 代理**不得擅自**执行以下“对外发布”类操作，除非用户�
     触发或执行。已在“已知状态”记录的验证结论随版本变化需复核。
 
 ## 已知状态
-- 当前 submodule HEAD = `5e7273db`（origin/main，`4de392e0` 之后 3 个提交）。
-  crate 版本为 **0.10.0**，**已发布**（workspace 统一；发布记录见下方
+- 当前 submodule HEAD = `d09b2d78`（origin/main，`5e7273db` 之后 55 个提交，
+  工作树与父仓库 gitlink 已核对一致）。crate 版本为 **0.11.0**，**未发布**
+  （workspace 统一；crates.io 最新已发布版本仍为 0.10.0，发布记录见下方
   `5e7273db` 条目，历史见逐条升级记录）。
   ⚠️ **版本号口径（0.11.0 回退事件）**：0.10.0 在 `f540526`（升级到 `5ec688c6`）时
   就已生效但当时**从未发布**，crates.io 上最新还是 0.9.0。`eb622d4` 升级到 `4de392e0`
   时误把版本推进到 0.11.0，已按用户指示回退为 0.10.0，至 `5e7273db` 升级时正式发布——
   **升版依据应以 crates.io 已发布的最新版本为准（未发布的版本号留在原地继续用），
-  不是仓库当前号 +1**。
+  不是仓库当前号 +1**。本次因已发布最新为 0.10.0，升版到 **0.11.0** 属于正常推进。
   ⚠️ **`e9303b76`→`cc21c9ea` 那次升级的工作树/gitlink 不一致（当时已纠正，记录以防再犯）**：
   `5a5b7a1` 把
   gitlink 提交为 `e9303b76`，但 submodule **工作树始终停在 `ccdbe769`**（submodule
@@ -144,6 +145,65 @@ AI 代理**不得擅自**执行以下“对外发布”类操作，除非用户�
   只看 `git ls-tree HEAD` 的指针不足以证明源码已切换。
   注：当时已按 `e9303b76` 实际文件复核更早的 130 计数（`audiocpp_add_model` 125 /
   去重 loader 130 / spec 130 全部吻合），Rust 侧同步内容本身无误。
+- **升级 `5e7273db`→`d09b2d78`（main）审查结论**：
+  - diff 共 1064 文件（+33.7k/-59.7k，55 个提交），绝大多数为上游客观测试清理
+    （warmbench / 过时测试批量删除）、`tools/gguf` 权重准备脚本归拢与
+    `framework/vision/media` 组件重组。新增 **4 个 `audiocpp_add_model` target**
+    （143→147）`dettato` / `kale_tts` / `voice_isolator` / `voxmel_tts`；
+    去重 loader 名 151→**155**，spec 文件 150→**154**（`earshot_vad` 仍无 spec）。
+    上游权重名：`Dettato-GGUF/dettato-f16.gguf`、
+    `kale-tts-1-GGUF/kale-tts-1-{nano,tiny}-f32.gguf`、
+    `voice-isolator-GGUF/voice-isolator-{realtime,offline}-f32.gguf`、
+    `VoxMel-TTS-GGUF/voxmel-tts-0.6b-{f16,q8_0}.gguf`。
+  - **C ABI 边界无签名改动**：capi.cpp 依赖的头中仅 `backend.h`（+3 自由函数
+    `cpu_backend_has_feature`）、`options.h`（+4 `resolve_random_seed`）、
+    `partial_text.h`（+4 `consume_utf8_prefix`）有纯加法改动，shim 只用其中
+    `resolve_random_seed`；`session.h` / `model.h` / `registry.h` / `json.h` /
+    `task_vocabulary.{h,cpp}` / `errors.h` / `spec_backed_model.h` 零改动，
+    上游 opt-in C API（`src/capi/audiocpp.cpp` +61 行 seed 缓存）与本仓 shim 无关。
+    `capi.h` / bindgen allowlist 保持原样，`bindings.docsrs.rs` 无需重拷。
+  - 无新 task 类型 / 输出字段：4 新族复用既有 `midi` / `tts` / `clon` / `s2s`。
+    **新行为 `seed=-1`**：上游提交 `04ce54d0` 把 `seed=-1` 定为每次请求随机
+    （`0..2147483647`），CLI/server/C API 均解析；本仓 shim 直连虚会话不经过
+    上游适配器，已在 `capi.cpp` 解析请求处补 `resolve_random_seed`，并按请求
+    JSON 缓存解析结果（显式 prepare→run 复用、run/stream_start 后消费、
+    reset 清除），与上游语义一致；`options.rs::SEED` 文档同步。
+  - **数组选项缺口扩大**：`kale_tts` 与 `kitten_tts` 新增 `phonemes`
+    （`string_list`），与既有 `kokoro phonemes` 同属 shim 未暴露数组选项的缺口；
+    `ming3_tts speaker_embedding_file`（`path_list`）依旧。既有 spec 改动
+    均为加法/描述（`fish_drama3` +`reference_cache_slots`、`kitten_tts`
+    +`language`、`kokoro_tts` +`phoneme_rules`、`qwen3_asr` +`trim_chunk_overlap`），
+    无删键改名，高层 serde 结构无需改。
+  - 已同步 `audio-cpp/src/types.rs`：新增 4 个枚举变体 `Dettato` / `KaleTts` /
+    `VoiceIsolator` / `VoxmelTts`（`as_str()` 与上游 loader 族名一致）+ `from_path()`
+    关键词（4 族均无前缀吞并冲突，不收裸 `voice`）+ `From<&str>`（连字符别名）；
+    两个 Cargo.toml 新增 `model-dettato` / `model-kale-tts` /
+    `model-voice-isolator` / `model-voxmel-tts` feature（build.rs 自动映射）。
+    `model_family_roundtrip` / `model_family_from_path`（按上游真实权重目录/文件名）
+    测试已覆盖。
+  - 4 新族 session 均自持 `shared_ptr<const *Assets>`（spec-backed 另持 contract），
+    `Session` 独立于 `Model` 存活的保证成立。
+  - 计数同步：`README.md`（3 处）/ `audio-cpp-sys/README.md` / 两个 Cargo.toml
+    的族数注释统一 151→**155**；重跑 `pwsh -File scripts/gen-models-doc.ps1`
+    刷新 `docs/models.md`（**155** 族 + 2 内置 VAD，with upstream doc 130，
+    missing zh desc = 0），`scripts/model-desc-zh.tsv` 补 4 条中文简介。
+    注意 target 数是 147，去重 loader 名才是 155。
+  - **版本 0.10.0 → 0.11.0**（`workspace.package.version` +
+    `workspace.dependencies.audio-cpp-sys` 版本 + `audio-cpp-sys/README.md`
+    四处 + 本文件；`Cargo.lock` 随构建同步）。依据：crates.io 已发布最新为
+    0.10.0，未发布的旧 0.11.0 已回退，本次正常推进；`CHANGELOG.md`
+    条目写入「未发布」段，发布时再改名补日期。
+  - 验证：`cargo fmt --all -- --check` + `cargo build --workspace`（1m19s，
+    build.rs 跟踪 submodule HEAD 正常触发 C++ 重编）+ `cargo test --workspace`
+    （32 lib + 12 doc 全过）+ `cargo clippy --workspace --all-targets`
+    零代码警告（4 条 prebuilt 依赖的 manifest unused 警告为既有）+
+    `cargo check -p audio-cpp-sys --features custom-models,model-dettato,
+    model-kale-tts,model-voice-isolator,model-voxmel-tts`（CMakeCache
+    `AUDIOCPP_MODELS=dettato,kale_tts,voice_isolator,voxmel_tts` 映射通过）。
+  - 注意：`metadata.json.audio_commit` 与新 submodule HEAD 不一致会强制回落
+    源码构建（预编译自动下载被跳过，且 v0.11.0 尚无 Release 资产），属预期；
+    `cargo publish` / tag / Release / 预编译资产上传均属第 6 节发布操作，
+    须用户显式下达，本次未执行。
 - **升级 `4de392e0`→`5e7273db`（main）审查结论 + 发布配套改动**：
   - diff 共 116 文件（+14.7k/-4.2k，3 个提交）：新增 **1 个 `audiocpp_add_model`
     target**（142→143）`granite_speech5`（IBM Granite Speech 5.0 2B 自回归多语
