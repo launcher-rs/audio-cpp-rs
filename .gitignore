@@ -13,3 +13,6 @@ temp
 *.o
 
 *.wav
+
+# 本地 AI 工作记忆（非项目资产）
+.workbuddy/

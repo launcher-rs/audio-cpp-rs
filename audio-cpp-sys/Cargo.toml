@@ -195,6 +195,18 @@ model-kale-tts = ["custom-models"]                      # TTS: kale-tts-1 nano/t
 model-voxmel-tts = ["custom-models"]                    # TTS: VoxMel 0.6B continuous AR TTS + cloning (tts/clon, offline, en/zh)
 model-voice-isolator = ["custom-models"]                # Audio tools: Inworld Voice Isolator v1 (s2s, offline+streaming)
 model-dettato = ["custom-models"]                       # Audio tools: Dettato 28M audio-to-MIDI transcription (midi, offline)
+model-cohere-asr2 = ["custom-models"]                       # ASR: Cohere Transcribe 2.0 / Nano multilingual (asr, offline)
+model-ditto = ["custom-models"]                             # Audio generation: Ditto audio-driven talking portrait (gen, offline)
+model-earshot2-vad = ["custom-models"]                      # VAD: Earshot 2 VAD 16kHz native port (vad, offline+streaming)
+model-fluid-speech = ["custom-models"]                      # ASR: Fluid Speech Pro (Parakeet-TDT 0.6B v3, asr, offline+streaming)
+model-foundation-1 = ["custom-models"]                      # Audio generation: Foundation 1 stereo music loops (gen, offline)
+model-gigaedge-tts = ["custom-models"]                      # TTS: GigaEdge compact Russian VITS TTS (tts, offline)
+model-libra-tts = ["custom-models"]                         # TTS: Libra-TTS 16-language preset voices (tts, offline)
+model-nemo-conformer-ctc = ["custom-models"]                # ASR: NeMo Conformer-CTC English experimental (asr, offline)
+model-qwen-audio-jev = ["custom-models"]                    # Audio classification: Qwen-Audio-3.1-Jev-Tiny (cls, offline+streaming)
+model-reverb = ["custom-models"]                            # TTS: Reverb 297M zero-shot cloning (tts, offline)
+model-talkinghead = ["custom-models"]                       # Audio generation: Ditto-distilled talking portrait (gen, offline)
+model-yingmusic-singer-plus = ["custom-models"]             # Singing: YingMusic Singer Plus (gen, offline)
 
 # ------------------------------------------------------------------------
 # 计算后端 feature（可叠加，映射 engine 的 ENGINE_ENABLE_*_CPU 选项）。

@@ -157,3 +157,15 @@ dettato	Dettato 28M 音频转 MIDI（实验性）：多乐器音符检测 + evid
 kale_tts	kale-tts-1 英文 TTS（社区）：nano 7.5M / tiny 45.7M，10 个预置音色，自带词表前端、eSpeak-ng 仅读数字与生词，仅离线。
 voice_isolator	Voice Isolator v1（Inworld 48kHz 人声隔离）：realtime 因果检查点支持离线+流式（可调 lookahead），offline 双向检查点仅离线，语言无关。
 voxmel_tts	VoxMel 0.6B 语音合成（supported）：连续 wavelet-factorized 自回归 TTS + 参考音频克隆，en/zh，仅离线。
+cohere_asr2	Cohere Transcribe 2.0 / Nano 多语 ASR（Cohere ASR 继任者）：支持 opt-in beam search 与多语文本规范化，仅离线。
+ditto	Ditto 音频驱动说话肖像生成（社区）：完整 DITTO 面部运动 + LivePortrait 渲染，task `gen`（别名 `sfx`）仅离线。
+earshot2_vad	Earshot 2 VAD（Earshot VAD 2.0 原生 C++ 移植，16kHz 单声道 16ms 帧）：与 earshot_vad 共享 target，离线+流式。
+fluid_speech	Fluid Speech Pro ASR（Parakeet-TDT 0.6B v3 微调，25 种欧洲语言，自动语言检测）：离线全上下文/有界长音频/缓冲流式。
+foundation_1	Foundation 1 音乐生成（文本条件立体声乐器与音乐 loop 生成；task `gen` 即 `audio_generation`）。
+gigaedge_tts	GigaEdge TTS（俄语紧凑 VITS 语音合成，BERT 韵律特征 + 内置两音色 + 俄语文本规范化，仅离线）。
+libra_tts	Libra TTS（16 语言预设音色合成，支持说话风格，仅离线）。
+nemo_conformer_ctc	NeMo Conformer CTC ASR（实验性英语 Conformer-CTC，社区移植，贪心 SentencePiece CTC 解码，仅离线）。
+qwen_audio_jev	Qwen Audio Jev 音频决策（Qwen-Audio-3.1-Jev-Tiny 编码器 + Qwen3.5 主干 + Choice/Noul/Score 头；task `cls` 即 `classify`）。
+reverb	Reverb 声音克隆 TTS（297M 参数零样本克隆，OmniVoice 剪枝重训 + 前缀缓存掩码扩散采样，7 种语言，仅离线）。
+talkinghead	Talkinghead 肖像动画（Ditto 蒸馏版，HuBERT 学生 + 一步运动生成器，task `gen` 即 `sfx`）。
+yingmusic_singer_plus	YingMusic Singer Plus 歌唱合成（旋律音频 + 新歌词 + 参考音色的 singing synthesis，task `gen` 即 `audio_generation`）。

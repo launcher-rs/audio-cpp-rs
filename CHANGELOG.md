@@ -7,9 +7,24 @@
 - 打标签后预编译工作流会自动提取 CHANGELOG 中对应版本段作为 Release 说明，条目请面向使用者描述变化，不写内部实现细节；
 - 0.10.0 之前的历史版本未维护本文件，不补记。
 
-## [未发布]
+## [0.11.0] - 2026-12-09
 
 ### 新增
+
+- 跟进上游 audio.cpp（submodule 从 `d09b2d78` 前进到 `5266669b`），新增 12 个模型族（全量 loader 族 155 → 167，完整清单见 [模型目录](docs/models.md)）：
+  - `cohere_asr2`：Cohere Transcribe 2.0 / Nano 多语 ASR（task `asr` 仅离线；feature `model-cohere-asr2`）。
+  - `ditto`：Ditto 音频驱动说话肖像生成（task `gen`/`sfx` 仅离线；feature `model-ditto`）。
+  - `earshot2_vad`：Earshot 2 VAD（16kHz 原生移植，离线+流式；feature `model-earshot2-vad`）。
+  - `fluid_speech`：Fluid Speech Pro ASR（Parakeet-TDT 0.6B v3 微调，25 种欧洲语言，离线+流式；feature `model-fluid-speech`）。
+  - `foundation_1`：Foundation 1 文本条件立体声乐器/音乐 loop 生成（task `gen`；feature `model-foundation-1`）。
+  - `gigaedge_tts`：GigaEdge 俄语紧凑 VITS TTS（task `tts` 仅离线；feature `model-gigaedge-tts`）。
+  - `libra_tts`：Libra TTS 16 语言预设音色+说话风格（task `tts` 仅离线；feature `model-libra-tts`）。
+  - `nemo_conformer_ctc`：NeMo Conformer CTC 英语 ASR（实验性，仅离线；feature `model-nemo-conformer-ctc`）。
+  - `qwen_audio_jev`：Qwen Audio Jev 问题条件音频决策（task `cls`/`classify`，离线+流式；feature `model-qwen-audio-jev`）。
+  - `reverb`：Reverb 297M 零样本声音克隆 TTS（7 语，仅离线；feature `model-reverb`）。
+  - `talkinghead`：Talkinghead 音频驱动肖像动画（Ditto 蒸馏版，task `gen`/`sfx`；feature `model-talkinghead`）。
+  - `yingmusic_singer_plus`：YingMusic Singer Plus 歌唱合成（task `gen`；feature `model-yingmusic-singer-plus`）。
+- `ModelFamily` 新增对应枚举变体与 `from_path()` 识别；`TaskKind` 无需变化（以上复用既有 `asr`/`tts`/`gen`/`cls`）。
 
 - 跟进上游 audio.cpp（submodule 从 `5e7273db` 前进到 `d09b2d78`），新增 4 个模型族（全量 loader 族 151 → 155，完整清单见 [模型目录](docs/models.md)）：
   - `dettato`：Dettato 28M 多乐器音频转 MIDI（音符检测 + 证据修复 + 乐器分组 + 鼓转录；task `midi` 仅离线；feature `model-dettato`）。
@@ -20,6 +35,7 @@
 
 ### 变更
 
+- 上游行为随 submodule 升级带入：未知请求选项现返回 400（`InvalidRequestError`）而非 500；流式事件新增 `word_timestamps_update` 语义标识（Replace/ReplaceFinal/Append）；多语文本规范化、Cohere Transcribe 2 的可选 beam search 等随引擎带入。C ABI 签名无变化，serde 结构向后兼容。
 - 请求选项 `seed=-1` 现按上游统一语义解析为每次请求随机的整数（`0..2147483647`），与 CLI/server/C API 一致；prepare 与随后的 run 使用同一次解析结果。
 - 上游行为随 submodule 升级带入：Silero VAD 离线推理接受任意采样率；KittenTTS 2 Mini 与新音色、Phonon 40M 法语/多语包、服务器 CLI 配置覆盖、chinese 文本与 NEON iSTFT 修复等；选项均经通用字符串透传，serde 结构向后兼容。`kale_tts` 与 `kitten_tts` 的 `phonemes` 为数组选项（`string_list`），本仓 shim 暂不支持数组选项（与既有 `kokoro` 缺口相同）。
 

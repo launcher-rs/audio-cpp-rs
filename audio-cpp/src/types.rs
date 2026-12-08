@@ -622,6 +622,42 @@ pub enum ModelFamily {
     /// 仅离线，zh/en；内置 300+ Talker 音色，克隆需参考音频）
     Ming3Audio,
 
+    // ---- 本次升级新增（audio.cpp 5266669b）----
+    /// Cohere Transcribe 2.0 / Nano 多语 ASR（Cohere ASR 的继任者；task `asr`
+    /// 离线，权重 `cohere-transcribe-2-*` / `cohere-transcribe-2-nano-*`，
+    /// 走 `cohere_asr2` target，UTF-8 文本规范化依赖 `utf8proc_vendor`）
+    CohereAsr2,
+    /// Ditto（音频驱动说话肖像生成，社区模型；task `sfx` 即 `gen`）
+    Ditto,
+    /// Earshot 2 VAD（Earshot VAD 的 2.0 原生移植，16kHz mono 16ms 帧；
+    /// 与 `earshot_vad` 共享 CMake target（alias `earshot`），但 loader 族名
+    /// 为 `earshot2_vad`，无对应 spec）
+    Earshot2Vad,
+    /// Fluid Speech Pro（Parakeet-TDT 0.6B v3 微调，25 种欧洲语言，
+    /// 共享 parakeet_tdt 实现；task `asr` 离线+流式）
+    FluidSpeech,
+    /// Foundation 1（文本条件立体声乐器 / 音乐 loop 生成；
+    /// task `gen` 即 `audio_generation`）
+    Foundation1,
+    /// GigaEdge TTS（俄语紧凑 VITS TTS + BERT 韵律；task `tts`）
+    GigaedgeTts,
+    /// Libra TTS（16 语言预设音色 + 说话风格；task `tts`）
+    LibraTts,
+    /// NeMo Conformer CTC（实验性英语 Conformer-CTC ASR，社区模型；
+    /// task `asr` 仅离线）
+    NemoConformerCtc,
+    /// Qwen Audio Jev（Qwen-Audio-3.1-Jev-Tiny 编码器 + Qwen3.5 主干，
+    /// 问题条件音频决策；task `cls` 即 `classify` 离线+流式）
+    QwenAudioJev,
+    /// Reverb（297M 零样本声音克隆 TTS，OmniVoice 剪枝重训；
+    /// task `tts` 仅离线，依赖 omnivoice target）
+    Reverb,
+    /// Talkinghead（Ditto 蒸馏版音频驱动肖像动画，task `sfx` 即 `gen`）
+    Talkinghead,
+    /// YingMusic Singer Plus（旋律音频 + 新歌词 + 参考音色的歌唱合成；
+    /// task `gen` 即 `audio_generation`）
+    YingmusicSingerPlus,
+
     /// 未收录的模型族名（原样传给 C 边界）。
     Custom(String),
 }
@@ -673,6 +709,10 @@ impl ModelFamily {
             ("firered_vad", ModelFamily::FireredVad),
             ("firered-vad", ModelFamily::FireredVad),
             ("fireredvad", ModelFamily::FireredVad),
+            // earshot2_vad 必须排在裸 "earshot" 之前，否则会被吞掉。
+            ("earshot2_vad", ModelFamily::Earshot2Vad),
+            ("earshot2-vad", ModelFamily::Earshot2Vad),
+            ("earshot2", ModelFamily::Earshot2Vad),
             ("earshot_vad", ModelFamily::EarshotVad),
             ("earshot-vad", ModelFamily::EarshotVad),
             ("earshot", ModelFamily::EarshotVad),
@@ -941,6 +981,11 @@ impl ModelFamily {
             ("canary_asr", ModelFamily::CanaryAsr),
             ("canary-asr", ModelFamily::CanaryAsr),
             ("canary", ModelFamily::CanaryAsr),
+            // cohere_asr2（Transcribe 2）必须排在裸 "cohere" 之前。
+            ("cohere_transcribe_2", ModelFamily::CohereAsr2),
+            ("cohere-transcribe-2", ModelFamily::CohereAsr2),
+            ("cohere_asr2", ModelFamily::CohereAsr2),
+            ("cohere-asr2", ModelFamily::CohereAsr2),
             ("cohere_asr", ModelFamily::CohereAsr),
             ("cohere-asr", ModelFamily::CohereAsr),
             ("cohere", ModelFamily::CohereAsr),
@@ -1133,6 +1178,26 @@ impl ModelFamily {
             ("voice-isolator", ModelFamily::VoiceIsolator),
             ("voiceisolator", ModelFamily::VoiceIsolator),
             ("dettato", ModelFamily::Dettato),
+            ("ditto", ModelFamily::Ditto),
+            ("fluid_speech", ModelFamily::FluidSpeech),
+            ("fluid-speech", ModelFamily::FluidSpeech),
+            ("fluidspeech", ModelFamily::FluidSpeech),
+            ("foundation_1", ModelFamily::Foundation1),
+            ("foundation-1", ModelFamily::Foundation1),
+            ("gigaedge_tts", ModelFamily::GigaedgeTts),
+            ("gigaedge-tts", ModelFamily::GigaedgeTts),
+            ("gigaedge", ModelFamily::GigaedgeTts),
+            ("libra_tts", ModelFamily::LibraTts),
+            ("libra-tts", ModelFamily::LibraTts),
+            ("nemo_conformer_ctc", ModelFamily::NemoConformerCtc),
+            ("nemo-conformer-ctc", ModelFamily::NemoConformerCtc),
+            ("qwen_audio_jev", ModelFamily::QwenAudioJev),
+            ("qwen-audio-jev", ModelFamily::QwenAudioJev),
+            ("reverb_tts", ModelFamily::Reverb),
+            ("reverb-tts", ModelFamily::Reverb),
+            ("talkinghead", ModelFamily::Talkinghead),
+            ("yingmusic_singer_plus", ModelFamily::YingmusicSingerPlus),
+            ("yingmusic-singer-plus", ModelFamily::YingmusicSingerPlus),
         ];
         KEYWORDS
             .iter()
@@ -1300,6 +1365,18 @@ impl ModelFamily {
             ModelFamily::Qwen3ForcedAligner => "qwen3_forced_aligner",
             ModelFamily::MmsForcedAligner => "mms_forced_aligner",
             ModelFamily::Ming3Audio => "ming3_audio",
+            ModelFamily::CohereAsr2 => "cohere_asr2",
+            ModelFamily::Ditto => "ditto",
+            ModelFamily::Earshot2Vad => "earshot2_vad",
+            ModelFamily::FluidSpeech => "fluid_speech",
+            ModelFamily::Foundation1 => "foundation_1",
+            ModelFamily::GigaedgeTts => "gigaedge_tts",
+            ModelFamily::LibraTts => "libra_tts",
+            ModelFamily::NemoConformerCtc => "nemo_conformer_ctc",
+            ModelFamily::QwenAudioJev => "qwen_audio_jev",
+            ModelFamily::Reverb => "reverb",
+            ModelFamily::Talkinghead => "talkinghead",
+            ModelFamily::YingmusicSingerPlus => "yingmusic_singer_plus",
             ModelFamily::Custom(s) => s,
         }
     }
@@ -1349,6 +1426,8 @@ impl From<&str> for ModelFamily {
             "moonshine_asr" => ModelFamily::MoonshineAsr,
             "niagara_asr" => ModelFamily::NiagaraAsr,
             "canary_asr" => ModelFamily::CanaryAsr,
+            "cohere_asr2" | "cohere-asr2" => ModelFamily::CohereAsr2,
+            "cohere_transcribe_2" | "cohere-transcribe-2" => ModelFamily::CohereAsr2,
             "cohere_asr" => ModelFamily::CohereAsr,
             "moss_transcribe_diarize" => ModelFamily::MossTranscribeDiarize,
             "confucius4_r2t2" => ModelFamily::Confucius4R2t2,
@@ -1520,6 +1599,18 @@ impl From<&str> for ModelFamily {
             "inflect_v2" => ModelFamily::InflectV2,
             "qwen3_forced_aligner" => ModelFamily::Qwen3ForcedAligner,
             "mms_forced_aligner" => ModelFamily::MmsForcedAligner,
+            // cohere_asr2 已在裸 "cohere" 之前匹配，此处不再重复。
+            "ditto" => ModelFamily::Ditto,
+            "earshot2_vad" | "earshot2-vad" => ModelFamily::Earshot2Vad,
+            "fluid_speech" | "fluid-speech" | "fluidspeech" => ModelFamily::FluidSpeech,
+            "foundation_1" | "foundation-1" => ModelFamily::Foundation1,
+            "gigaedge_tts" | "gigaedge-tts" | "gigaedge" => ModelFamily::GigaedgeTts,
+            "libra_tts" | "libra-tts" => ModelFamily::LibraTts,
+            "nemo_conformer_ctc" | "nemo-conformer-ctc" => ModelFamily::NemoConformerCtc,
+            "qwen_audio_jev" | "qwen-audio-jev" => ModelFamily::QwenAudioJev,
+            "reverb" | "reverb_tts" | "reverb-tts" => ModelFamily::Reverb,
+            "talkinghead" => ModelFamily::Talkinghead,
+            "yingmusic_singer_plus" | "yingmusic-singer-plus" => ModelFamily::YingmusicSingerPlus,
             other => ModelFamily::Custom(other.to_owned()),
         }
     }
@@ -2091,6 +2182,19 @@ mod tests {
             Qwen3ForcedAligner,
             MmsForcedAligner,
             Ming3Audio,
+            // 本次升级新增
+            CohereAsr2,
+            Ditto,
+            Earshot2Vad,
+            FluidSpeech,
+            Foundation1,
+            GigaedgeTts,
+            LibraTts,
+            NemoConformerCtc,
+            QwenAudioJev,
+            Reverb,
+            Talkinghead,
+            YingmusicSingerPlus,
         ];
         assert!(
             variants.len() >= 40,
@@ -2636,6 +2740,47 @@ mod tests {
         assert_eq!(
             ModelFamily::from_path("Dettato-GGUF/dettato-f16.gguf"),
             Some(ModelFamily::Dettato)
+        );
+        // 本次升级新增（5266669b）
+        assert_eq!(
+            ModelFamily::from_path("cohere-transcribe-2-nano-q8_0.gguf"),
+            Some(ModelFamily::CohereAsr2)
+        );
+        assert_eq!(
+            ModelFamily::from_path("earshot2_vad.safetensors"),
+            Some(ModelFamily::Earshot2Vad)
+        );
+        assert_eq!(
+            ModelFamily::from_path("ditto-f16.gguf"),
+            Some(ModelFamily::Ditto)
+        );
+        assert_eq!(
+            ModelFamily::from_path("fluid_speech_pro_q8_0.gguf"),
+            Some(ModelFamily::FluidSpeech)
+        );
+        assert_eq!(
+            ModelFamily::from_path("gigaedge-tts-f16.gguf"),
+            Some(ModelFamily::GigaedgeTts)
+        );
+        assert_eq!(
+            ModelFamily::from_path("libra_tts_q8_0.gguf"),
+            Some(ModelFamily::LibraTts)
+        );
+        assert_eq!(
+            ModelFamily::from_path("reverb_tts_f16.gguf"),
+            Some(ModelFamily::Reverb)
+        );
+        assert_eq!(
+            ModelFamily::from_path("talkinghead_realtime_f16.gguf"),
+            Some(ModelFamily::Talkinghead)
+        );
+        assert_eq!(
+            ModelFamily::from_path("yingmusic_singer_plus_gguf_q8_0.gguf"),
+            Some(ModelFamily::YingmusicSingerPlus)
+        );
+        assert_eq!(
+            ModelFamily::from_path("qwen_audio_jev_tiny_gguf_q8_0.gguf"),
+            Some(ModelFamily::QwenAudioJev)
         );
         // 反向断言：新关键词未收裸 "voice"，既有 VibeVoice 文件名不受影响
         // （既有关键词表把带连字符的 vibevoice-asr 判为 Vibevoice）。

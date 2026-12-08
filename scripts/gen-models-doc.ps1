@@ -72,6 +72,16 @@ $specless = @(
         modes   = @('offline', 'streaming')
         langs   = @('language_agnostic')
     }
+    [pscustomobject]@{
+        family  = 'earshot2_vad'
+        display = 'Earshot 2 VAD'
+        desc    = 'Earshot 2.0 的原生 C++ 移植（16kHz 单声道，16ms 帧），与 earshot_vad 共享 CMake target。'
+        cat     = 'speech_analysis'
+        status  = 'community'
+        tasks   = @('vad')
+        modes   = @('offline', 'streaming')
+        langs   = @('language_agnostic')
+    }
 )
 $knownFamilies = @($specs | ForEach-Object { $_.family })
 foreach ($m in $specless) {
