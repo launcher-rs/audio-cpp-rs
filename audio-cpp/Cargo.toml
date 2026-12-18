@@ -39,7 +39,7 @@ default = ["core-models"]
 prebuilt = ["audio-cpp-sys/prebuilt"]
 # 转发给 audio-cpp-sys 的模型组合 / 后端 feature。
 core-models = ["audio-cpp-sys/core-models"]   # 引擎核心 + 内置 VAD（默认，最小编译集）
-full-models = ["audio-cpp-sys/full-models"]   # 全量 167 个 loader 族（编译慢）
+full-models = ["audio-cpp-sys/full-models"]   # 全量 180 个 loader 族（编译慢）
 # 按需编译：可直接启用 `model-<族>` feature（推荐），或设置环境变量
 # `$env:AUDIOCPP_MODELS="qwen3_asr,citrinet_asr"` 后用本开关。
 # 示例：cargo run --features model-qwen3-asr
@@ -180,6 +180,19 @@ model-qwen-audio-jev = ["audio-cpp-sys/model-qwen-audio-jev"] # 音频分类: Qw
 model-reverb = ["audio-cpp-sys/model-reverb"]            # TTS: Reverb 零样本克隆
 model-talkinghead = ["audio-cpp-sys/model-talkinghead"]  # 音频生成: Talkinghead 肖像动画
 model-yingmusic-singer-plus = ["audio-cpp-sys/model-yingmusic-singer-plus"] # 歌唱合成: YingMusic Singer Plus
+model-ace-music = ["audio-cpp-sys/model-ace-music"]            # 音乐生成: ACE Music V1 Flash（离线+流式）
+model-dbs = ["audio-cpp-sys/model-dbs"]                        # 音频分离: DBS 双频段降噪
+model-dialogue-sidon2 = ["audio-cpp-sys/model-dialogue-sidon2"]# 音频分离: Dialogue Sidon2 对话语音修复
+model-fish-atd = ["audio-cpp-sys/model-fish-atd"]              # 轮次检测: Fish Realtime ATD（共享 fish_realtime target）
+model-fish-realtime = ["audio-cpp-sys/model-fish-realtime"]    # ASR: Fish Realtime1 Mini Thinker（离线+流式）
+model-gigaam-vad = ["audio-cpp-sys/model-gigaam-vad"]          # VAD: GigaAM VAD
+model-haru = ["audio-cpp-sys/model-haru"]                      # 语音到语音: Haru（离线+流式）
+model-irodori-tts-v5 = ["audio-cpp-sys/model-irodori-tts-v5"]  # TTS: Irodori-TTS v5（离线+流式）
+model-longcat-audiodit2 = ["audio-cpp-sys/model-longcat-audiodit2"] # TTS: LongCat-AudioDiT2（离线）
+model-magenta-realtime-3 = ["audio-cpp-sys/model-magenta-realtime-3"] # 音乐生成: Magenta RealTime 3（离线+流式）
+model-overtone = ["audio-cpp-sys/model-overtone"]              # 语音到语音: Overtone
+model-redimnet = ["audio-cpp-sys/model-redimnet"]              # 说话人嵌入: ReDimNet2+（共享 speaker_encoders target）
+model-wespeaker = ["audio-cpp-sys/model-wespeaker"]            # 说话人嵌入: WeSpeaker（共享 speaker_encoders target）
 cuda = ["audio-cpp-sys/cuda"]     # NVIDIA CUDA（需 CUDA Toolkit）
 hip = ["audio-cpp-sys/hip"]       # AMD HIP/ROCm（与 cuda 互斥）
 vulkan = ["audio-cpp-sys/vulkan"] # Vulkan 通用后端（需 Vulkan SDK）

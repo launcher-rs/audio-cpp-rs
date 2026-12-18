@@ -131,17 +131,20 @@ AI 代理**不得擅自**执行以下“对外发布”类操作，除非用户�
 
 ## 当前状态
 
-- 当前 submodule HEAD = `5266669b`（origin/main，`d09b2d78` 之后 145 个提交；工作树与父仓库 gitlink 已核对一致）。
+- 当前 submodule HEAD = `25e6834a`（origin/main，`5266669b` 之后 138 个提交；工作树与父仓库 gitlink 已核对一致，gitlink 更新已暂存待提交）。
 - crate 版本 **0.11.0**（workspace 统一；crates.io 已发布最新为 0.10.0，本版本未发布）。
-- loader 族计数：CMake target **158** / 去重 loader 名 **167** / spec 文件 **165**（`earshot_vad`、`earshot2_vad` 无 spec）。
-- **`5266669b` 升级审查要点**：新增 12 族（`cohere_asr2` / `ditto` / `earshot2_vad` /
-  `fluid_speech` / `foundation_1` / `gigaedge_tts` / `libra_tts` / `nemo_conformer_ctc` /
-  `qwen_audio_jev` / `reverb` / `talkinghead` / `yingmusic_singer_plus`），已在
-  `types.rs` / 两处 Cargo.toml / `model-desc-zh.tsv` / `docs/models.md` 同步。
-  C ABI **无签名改动**（仅 `backend.h` 纯加法、`session.h` 新增 `WordTimestampsUpdate`
-  字段、`spec_backed_model.h` 未知请求选项异常改 `InvalidRequestError`→400，均不经 shim
-  签名），`task_vocabulary` 零改动（14 种 task 不变），`bindings.docsrs.rs` 无需重拷。
-- **逐条升级历史（31 条）与历史里程碑**：见 `docs/upgrade-history.md`。新增升级记录写进该文件，
+- loader 族计数：CMake target **169** / 去重 loader 名 **180** / spec 文件 **178**（`earshot_vad`、`earshot2_vad` 无 spec）。
+- **`25e6834a` 升级审查要点**：新增 13 族（`ace_music` / `dbs` / `dialogue_sidon2` /
+  `fish_atd` / `fish_realtime` / `gigaam_vad` / `haru` / `irodori_tts_v5` /
+  `longcat_audiodit2` / `magenta_realtime_3` / `overtone` / `redimnet` / `wespeaker`），
+  已在 `types.rs` / 两处 Cargo.toml / `model-desc-zh.tsv` / `docs/models.md` 同步。
+  `fish_atd` 与 `fish_realtime` 共享 CMake target `fish_realtime`，`redimnet`/`wespeaker`
+  为 `speaker_encoders` 的 alias；`from_path()` 须用 `mini-atd` 前置命中 ATD 权重名。
+  C ABI **无签名改动**（`backend.h` 加自由函数、`options.h` 加 `MemorySaverLevel`、
+  `partial_text.h` 删未用声明，`task_vocabulary`/`errors.h`/`spec_backed_model.h` 零改动；
+  末提交把各模型 session 错误改 `InvalidRequestError`→400 不经 shim 签名），
+  `bindings.docsrs.rs` 无需重拷。详见 `docs/upgrade-history.md`。
+- **逐条升级历史（32 条）与历史里程碑**：见 `docs/upgrade-history.md`。新增升级记录写进该文件，
   不要把长内容堆回本文件。
 
 ## 常用命令速查

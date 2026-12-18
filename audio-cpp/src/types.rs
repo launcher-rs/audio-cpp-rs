@@ -658,6 +658,56 @@ pub enum ModelFamily {
     /// task `gen` 即 `audio_generation`）
     YingmusicSingerPlus,
 
+    // ---- 本次升级新增（audio.cpp 25e6834a）----
+    /// ACE Music V1 Flash（ACE-Step 系音乐生成，音频 codec 潜在扩散 + 25Hz
+    /// 语义 codec；CMake target `ace_music`，用 `model-ace-music` feature 编译；
+    /// task `music` 即 `gen`，离线+流式；请求选项 `lyrics`/`duration_sec`/
+    /// `language`/`export_semantic` 等）
+    AceMusic,
+    /// DBS（双频段语音增强/降噪，Tiger + BSRNN DNR 两权重；CMake target `dbs`，
+    /// 用 `model-dbs` feature 编译；task `sep` 仅离线）
+    Dbs,
+    /// Dialogue Sidon2（对话语音修复/增强，Sidon v0.1 继任；CMake target
+    /// `dialogue_sidon2`，用 `model-dialogue-sidon2` feature 编译；task `sep`
+    /// 仅离线）
+    DialogueSidon2,
+    /// Fish Realtime ATD（Fish Speech Realtime1 Mini 的轮次完成检测，与
+    /// `fish_realtime` 共享 CMake target；task `turn` 仅离线）
+    FishAtd,
+    /// Fish Realtime1 Mini Thinker（Fish Speech 实时 ASR，MoE Thinker；
+    /// CMake target `fish_realtime`，用 `model-fish-realtime` feature 编译；
+    /// task `asr` 离线+流式）
+    FishRealtime,
+    /// GigaAM VAD（GigaAM 团队长语音活动检测，复用 gigaam_asr Conformer；
+    /// CMake target `gigaam_vad`，用 `model-gigaam-vad` feature 编译；
+    /// task `vad` 仅离线）
+    GigaamVad,
+    /// Haru（社区多模态语音到语音模型，4B / 122B-A10B 两档；CMake target
+    /// `haru`，用 `model-haru` feature 编译；task `s2s` 离线+流式）
+    Haru,
+    /// Irodori-TTS v5（Irodori TTS 第五代，LoRA adapter 经共享 PEFT 导入；
+    /// CMake target `irodori_tts_v5`，用 `model-irodori-tts-v5` feature 编译；
+    /// task `tts`/`clon`/`design` 离线+流式）
+    IrodoriTtsV5,
+    /// LongCat-AudioDiT2（LongCat 音频 DiT v2 语音合成/克隆，NAR 3.5B；
+    /// CMake target `longcat_audiodit2`，用 `model-longcat-audiodit2` feature
+    /// 编译；task `tts`/`clon` 仅离线）
+    LongcatAudiodit2,
+    /// Magenta RealTime 3（Google Magenta 实时音乐生成，base 权重；
+    /// CMake target `magenta_realtime_3`，用 `model-magenta-realtime-3`
+    /// feature 编译；task `music` 即 `gen`，离线+流式）
+    MagentaRealtime3,
+    /// Overtone（语音到语音转换，base/small 两档，GGUF + safetensors；
+    /// CMake target `overtone`，用 `model-overtone` feature 编译；
+    /// task `s2s` 仅离线）
+    Overtone,
+    /// ReDimNet2+ LMFT 说话人嵌入（与 `wespeaker` 共享 CMake target
+    /// `speaker_encoders`，别名 `redimnet`；task `speaker` 即 `spk` 仅离线）
+    Redimnet,
+    /// WeSpeaker ResNet34-LM 说话人嵌入（与 `redimnet` 共享 CMake target
+    /// `speaker_encoders`，别名 `wespeaker`；task `speaker` 即 `spk` 仅离线）
+    Wespeaker,
+
     /// 未收录的模型族名（原样传给 C 边界）。
     Custom(String),
 }
@@ -823,6 +873,15 @@ impl ModelFamily {
             ("dots_tts", ModelFamily::DotsTts),
             ("dots-tts", ModelFamily::DotsTts),
             // fish_drama3 与 fish_audio 无子串重叠，但仍按“更具体者优先”排列。
+            // fish_atd 权重名 Fish-Realtime1-Mini-ATD-* 含 "fish-realtime"，
+            // 必须用其专有的 "mini-atd" 前置命中，否则被 FishRealtime 吞掉；
+            // Thinker 权重名不含 "mini-atd"，落到后续 fish-realtime 关键词。
+            ("mini-atd", ModelFamily::FishAtd),
+            ("fish_atd", ModelFamily::FishAtd),
+            ("fish-atd", ModelFamily::FishAtd),
+            ("fish_realtime", ModelFamily::FishRealtime),
+            ("fish-realtime", ModelFamily::FishRealtime),
+            ("mini-thinker", ModelFamily::FishRealtime),
             ("fish_drama3", ModelFamily::FishDrama3),
             ("fish-drama3", ModelFamily::FishDrama3),
             ("fish_audio", ModelFamily::FishAudio),
@@ -831,6 +890,9 @@ impl ModelFamily {
             ("glm-tts", ModelFamily::GlmTts),
             ("index_tts2", ModelFamily::IndexTts2),
             ("index-tts2", ModelFamily::IndexTts2),
+            // irodori_tts_v5 必须排在裸 "irodori" 之前，否则会被吞掉。
+            ("irodori_tts_v5", ModelFamily::IrodoriTtsV5),
+            ("irodori-tts-v5", ModelFamily::IrodoriTtsV5),
             ("irodori", ModelFamily::IrodoriTts),
             // moss_transcribe_diarize 必须排在裸 "moss" 之前，否则会被吞掉。
             (
@@ -995,6 +1057,9 @@ impl ModelFamily {
             ("crisperwhisper", ModelFamily::Crisperwhisper),
             ("crisper-whisper", ModelFamily::Crisperwhisper),
             ("crisper_whisper", ModelFamily::Crisperwhisper),
+            // gigaam_vad 必须排在裸 "gigaam" 之前，否则会被吞掉。
+            ("gigaam_vad", ModelFamily::GigaamVad),
+            ("gigaam-vad", ModelFamily::GigaamVad),
             ("gigaam_asr", ModelFamily::GigaamAsr),
             ("gigaam-asr", ModelFamily::GigaamAsr),
             ("gigaam", ModelFamily::GigaamAsr),
@@ -1051,6 +1116,9 @@ impl ModelFamily {
             ("sam_audio", ModelFamily::SamAudio),
             ("sam-audio", ModelFamily::SamAudio),
             ("samaudio", ModelFamily::SamAudio),
+            // dialogue_sidon2 必须排在裸 "sidon" 之前，否则会被吞掉。
+            ("dialogue_sidon2", ModelFamily::DialogueSidon2),
+            ("dialogue-sidon2", ModelFamily::DialogueSidon2),
             ("sidon", ModelFamily::Sidon),
             ("smart_turn", ModelFamily::SmartTurn),
             ("smart-turn", ModelFamily::SmartTurn),
@@ -1103,6 +1171,11 @@ impl ModelFamily {
             ("minimax-music3", ModelFamily::MinimaxMusic3),
             ("supertonic", ModelFamily::Supertonic),
             ("yue2", ModelFamily::Yue2),
+            // magenta_realtime_3 必须排在裸 "magenta" 之前，否则会被吞掉。
+            ("magenta_realtime_3", ModelFamily::MagentaRealtime3),
+            ("magenta-realtime-3", ModelFamily::MagentaRealtime3),
+            ("magenta_rt3", ModelFamily::MagentaRealtime3),
+            ("magenta-rt3", ModelFamily::MagentaRealtime3),
             ("magenta_realtime_2", ModelFamily::MagentaRealtime2),
             ("magenta-realtime-2", ModelFamily::MagentaRealtime2),
             ("magenta_rt2", ModelFamily::MagentaRealtime2),
@@ -1198,6 +1271,16 @@ impl ModelFamily {
             ("talkinghead", ModelFamily::Talkinghead),
             ("yingmusic_singer_plus", ModelFamily::YingmusicSingerPlus),
             ("yingmusic-singer-plus", ModelFamily::YingmusicSingerPlus),
+            // 25e6834a 新增：以下族名与既有关键词无子串吞并冲突。
+            ("ace_music", ModelFamily::AceMusic),
+            ("ace-music", ModelFamily::AceMusic),
+            ("dbs", ModelFamily::Dbs),
+            ("haru", ModelFamily::Haru),
+            ("longcat_audiodit2", ModelFamily::LongcatAudiodit2),
+            ("longcat-audiodit2", ModelFamily::LongcatAudiodit2),
+            ("overtone", ModelFamily::Overtone),
+            ("redimnet", ModelFamily::Redimnet),
+            ("wespeaker", ModelFamily::Wespeaker),
         ];
         KEYWORDS
             .iter()
@@ -1377,6 +1460,19 @@ impl ModelFamily {
             ModelFamily::Reverb => "reverb",
             ModelFamily::Talkinghead => "talkinghead",
             ModelFamily::YingmusicSingerPlus => "yingmusic_singer_plus",
+            ModelFamily::AceMusic => "ace_music",
+            ModelFamily::Dbs => "dbs",
+            ModelFamily::DialogueSidon2 => "dialogue_sidon2",
+            ModelFamily::FishAtd => "fish_atd",
+            ModelFamily::FishRealtime => "fish_realtime",
+            ModelFamily::GigaamVad => "gigaam_vad",
+            ModelFamily::Haru => "haru",
+            ModelFamily::IrodoriTtsV5 => "irodori_tts_v5",
+            ModelFamily::LongcatAudiodit2 => "longcat_audiodit2",
+            ModelFamily::MagentaRealtime3 => "magenta_realtime_3",
+            ModelFamily::Overtone => "overtone",
+            ModelFamily::Redimnet => "redimnet",
+            ModelFamily::Wespeaker => "wespeaker",
             ModelFamily::Custom(s) => s,
         }
     }
@@ -1611,6 +1707,21 @@ impl From<&str> for ModelFamily {
             "reverb" | "reverb_tts" | "reverb-tts" => ModelFamily::Reverb,
             "talkinghead" => ModelFamily::Talkinghead,
             "yingmusic_singer_plus" | "yingmusic-singer-plus" => ModelFamily::YingmusicSingerPlus,
+            "ace_music" | "ace-music" => ModelFamily::AceMusic,
+            "dbs" => ModelFamily::Dbs,
+            "dialogue_sidon2" | "dialogue-sidon2" => ModelFamily::DialogueSidon2,
+            "fish_atd" | "fish-atd" => ModelFamily::FishAtd,
+            "fish_realtime" | "fish-realtime" => ModelFamily::FishRealtime,
+            "gigaam_vad" | "gigaam-vad" => ModelFamily::GigaamVad,
+            "haru" => ModelFamily::Haru,
+            "irodori_tts_v5" | "irodori-tts-v5" => ModelFamily::IrodoriTtsV5,
+            "longcat_audiodit2" | "longcat-audiodit2" => ModelFamily::LongcatAudiodit2,
+            "magenta_realtime_3" | "magenta-realtime-3" | "magenta_rt3" | "magenta-rt3" => {
+                ModelFamily::MagentaRealtime3
+            }
+            "overtone" => ModelFamily::Overtone,
+            "redimnet" => ModelFamily::Redimnet,
+            "wespeaker" => ModelFamily::Wespeaker,
             other => ModelFamily::Custom(other.to_owned()),
         }
     }
@@ -2195,6 +2306,20 @@ mod tests {
             Reverb,
             Talkinghead,
             YingmusicSingerPlus,
+            // 本次升级新增（25e6834a）
+            AceMusic,
+            Dbs,
+            DialogueSidon2,
+            FishAtd,
+            FishRealtime,
+            GigaamVad,
+            Haru,
+            IrodoriTtsV5,
+            LongcatAudiodit2,
+            MagentaRealtime3,
+            Overtone,
+            Redimnet,
+            Wespeaker,
         ];
         assert!(
             variants.len() >= 40,
@@ -2782,8 +2907,78 @@ mod tests {
             ModelFamily::from_path("qwen_audio_jev_tiny_gguf_q8_0.gguf"),
             Some(ModelFamily::QwenAudioJev)
         );
-        // 反向断言：新关键词未收裸 "voice"，既有 VibeVoice 文件名不受影响
-        // （既有关键词表把带连字符的 vibevoice-asr 判为 Vibevoice）。
+        // 本次升级新增（25e6834a）：按上游真实权重名/目录名校验。
+        assert_eq!(
+            ModelFamily::from_path("ACE-Music-V1-Flash-GGUF/ace-music-v1-flash-q8_0.gguf"),
+            Some(ModelFamily::AceMusic)
+        );
+        assert_eq!(
+            ModelFamily::from_path("DBS-GGUF/dbs-tiger-dnr-f32.gguf"),
+            Some(ModelFamily::Dbs)
+        );
+        assert_eq!(
+            ModelFamily::from_path("DialogueSidon2-GGUF/dialogue-sidon2-f16.gguf"),
+            Some(ModelFamily::DialogueSidon2)
+        );
+        assert_eq!(
+            ModelFamily::from_path(
+                "Fish-Realtime1-Mini-ATD-GGUF/Fish-Realtime1-Mini-ATD-Q8_0.gguf"
+            ),
+            Some(ModelFamily::FishAtd)
+        );
+        assert_eq!(
+            ModelFamily::from_path(
+                "Fish-Realtime1-Mini-Thinker-GGUF/Fish-Realtime1-Mini-Thinker-Q8_0.gguf"
+            ),
+            Some(ModelFamily::FishRealtime)
+        );
+        assert_eq!(
+            ModelFamily::from_path("GigaAM-VAD-GGUF/gigaam-vad-f32.gguf"),
+            Some(ModelFamily::GigaamVad)
+        );
+        assert_eq!(
+            ModelFamily::from_path("Haru-4B-GGUF/Haru-4B-Q8_0.gguf"),
+            Some(ModelFamily::Haru)
+        );
+        assert_eq!(
+            ModelFamily::from_path("irodori_tts_v5-q8_0.gguf"),
+            Some(ModelFamily::IrodoriTtsV5)
+        );
+        assert_eq!(
+            ModelFamily::from_path(
+                "LongCat-AudioDiT2-GGUF/longcat-audiodit2-nar-3.5b-dmdr-q8_0.gguf"
+            ),
+            Some(ModelFamily::LongcatAudiodit2)
+        );
+        assert_eq!(
+            ModelFamily::from_path("Magenta-RealTime-3-GGUF/magenta-rt3-base-q8_0.gguf"),
+            Some(ModelFamily::MagentaRealtime3)
+        );
+        assert_eq!(
+            ModelFamily::from_path("overtone-GGUF/overtone-base-f32.gguf"),
+            Some(ModelFamily::Overtone)
+        );
+        assert_eq!(
+            ModelFamily::from_path("redimnet-f32.gguf"),
+            Some(ModelFamily::Redimnet)
+        );
+        assert_eq!(
+            ModelFamily::from_path("wespeaker-f32.gguf"),
+            Some(ModelFamily::Wespeaker)
+        );
+        // 反向断言：新族前置关键词未误伤既有族。
+        assert_eq!(
+            ModelFamily::from_path("irodori-tts-f16.gguf"),
+            Some(ModelFamily::IrodoriTts)
+        );
+        assert_eq!(
+            ModelFamily::from_path("gigaam-asr-q8_0.gguf"),
+            Some(ModelFamily::GigaamAsr)
+        );
+        assert_eq!(
+            ModelFamily::from_path("magenta_rt2_base_f16.gguf"),
+            Some(ModelFamily::MagentaRealtime2)
+        );
         assert_eq!(
             ModelFamily::from_path("vibevoice-asr-q8_0.gguf"),
             Some(ModelFamily::Vibevoice)

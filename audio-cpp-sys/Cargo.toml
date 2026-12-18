@@ -54,7 +54,7 @@ prebuilt = []
 # vendored 在 audio.cpp/assets/framework/models/，无需下载任何权重。
 # 这也是编译最快、开箱即用的最小编译集，适合仅用 VAD 或验证绑定链路的场景。
 core-models = []
-# 全量编译 audio.cpp 支持的 155 个 loader 族（随上游增长，以
+# 全量编译 audio.cpp 支持的 180 个 loader 族（随上游增长，以
 # audio.cpp/CMakeLists.txt 的 make_*_loader 为准）。注意：全量编译耗时很长且生成
 # 的静态库很大；并不等于"能运行任意模型"，权重文件仍需自行下载。
 # 日常建议优先用模型族 feature 或 custom-models 按需编译，只有需要一次
@@ -207,6 +207,19 @@ model-qwen-audio-jev = ["custom-models"]                    # Audio classificati
 model-reverb = ["custom-models"]                            # TTS: Reverb 297M zero-shot cloning (tts, offline)
 model-talkinghead = ["custom-models"]                       # Audio generation: Ditto-distilled talking portrait (gen, offline)
 model-yingmusic-singer-plus = ["custom-models"]             # Singing: YingMusic Singer Plus (gen, offline)
+model-ace-music = ["custom-models"]                              # Music generation: ACE Music V1 Flash (music/gen, offline+streaming)
+model-dbs = ["custom-models"]                                    # Audio separation: DBS dual-band speech denoising (sep, offline)
+model-dialogue-sidon2 = ["custom-models"]                        # Audio separation: Dialogue Sidon2 conversational restoration (sep, offline)
+model-fish-atd = ["custom-models"]                               # Turn detection: Fish Realtime ATD (turn, offline; shares fish_realtime target)
+model-fish-realtime = ["custom-models"]                          # ASR: Fish Realtime1 Mini Thinker (asr, offline+streaming)
+model-gigaam-vad = ["custom-models"]                             # VAD: GigaAM VAD (vad, offline)
+model-haru = ["custom-models"]                                   # Speech-to-speech: Haru 4B/122B (s2s, offline+streaming)
+model-irodori-tts-v5 = ["custom-models"]                         # TTS: Irodori-TTS v5 with PEFT LoRA (tts/clon/vdes, offline+streaming)
+model-longcat-audiodit2 = ["custom-models"]                      # TTS: LongCat-AudioDiT2 NAR 3.5B (tts/clon, offline)
+model-magenta-realtime-3 = ["custom-models"]                     # Music generation: Magenta RealTime 3 (music/gen, offline+streaming)
+model-overtone = ["custom-models"]                               # Speech-to-speech: Overtone base/small (s2s, offline)
+model-redimnet = ["custom-models"]                               # Speaker embedding: ReDimNet2+ LMFT (spk, offline; speaker_encoders alias)
+model-wespeaker = ["custom-models"]                              # Speaker embedding: WeSpeaker ResNet34-LM (spk, offline; speaker_encoders alias)
 
 # ------------------------------------------------------------------------
 # 计算后端 feature（可叠加，映射 engine 的 ENGINE_ENABLE_*_CPU 选项）。

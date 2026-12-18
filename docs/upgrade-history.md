@@ -7,8 +7,8 @@
 ---
 
 ## 已知状态（历史记录，最新在上）
-- 当前 submodule HEAD = `d09b2d78`（origin/main，`5e7273db` 之后 55 个提交，
-  工作树与父仓库 gitlink 已核对一致）。crate 版本为 **0.11.0**，**未发布**
+- 当前 submodule HEAD = `25e6834a`（origin/main，`5266669b` 之后 138 个提交；
+  工作树与父仓库 gitlink 已核对一致，gitlink 更新已暂存待提交）。crate 版本为 **0.11.0**，**未发布**
   （workspace 统一；crates.io 最新已发布版本仍为 0.10.0，发布记录见下方
   `5e7273db` 条目，历史见逐条升级记录）。
   ⚠️ **版本号口径（0.11.0 回退事件）**：0.10.0 在 `f540526`（升级到 `5ec688c6`）时
@@ -27,6 +27,49 @@
   只看 `git ls-tree HEAD` 的指针不足以证明源码已切换。
   注：当时已按 `e9303b76` 实际文件复核更早的 130 计数（`audiocpp_add_model` 125 /
   去重 loader 130 / spec 130 全部吻合），Rust 侧同步内容本身无误。
+- **升级 `5266669b`→`25e6834a`（main）审查结论**：
+  - diff 共 930 文件（+59.5k/-37.0k，138 个提交），绝大多数为上游测试清理、
+    `tools/gguf` 权重准备脚本扩充、`webui` 前端组件与多模型运行时/请求实现调整。
+    新增 **11 个 `audiocpp_add_model` target**（158→169）：`dialogue_sidon2` / `dbs` /
+    `overtone` / `haru` / `fish_realtime` / `irodori_tts_v5` / `speaker_encoders` /
+    `gigaam_vad` / `ace_music` / `longcat_audiodit2` / `magenta_realtime_3`。
+    去重 loader 名 167→**180**，spec 文件 165→**178**（`earshot_vad`/`earshot2_vad`
+    仍无 spec）。其中 `fish_atd` 与 `fish_realtime` 共享 target `fish_realtime`，
+    `redimnet`/`wespeaker` 为 `speaker_encoders` 的 alias（`ALIASES redimnet wespeaker`），
+    故 target 增 11 而 loader 名增 13。
+  - **C ABI 边界无签名改动**：capi.cpp 依赖的头中 `backend.h`（+`free_backend`/
+    `compute_backend_sched_graph`/`compute_backend_graph_async`）、`options.h`
+    （+`MemorySaverLevel`/`parse_memory_saver_level`）为纯加法，`partial_text.h`
+    删去 shim 未用的 `consume_utf8_prefix` 声明；`session.h`/`model.h`/`registry.h`/
+    `json.h`/`task_vocabulary.{h,cpp}`/`errors.h`/`spec_backed_model.h` 零改动。
+    新增 `language.h`/`lora_runtime.h` 未被 shim 引用。`capi.h`/build.rs allowlist
+    保持原样，`bindings.docsrs.rs` 无需重拷。末提交 `25e6834a` 把各模型 session
+    的非法请求选项错误统一改为 `InvalidRequestError`（→400），属引擎内部异常类型，
+    经 shim `catch(std::exception&)` 走既有 `audiocpp_last_error`，不 signature 改动。
+  - 无新 task 类型 / 输出字段：`task_vocabulary` 零改动；13 新族复用既有 task
+    （`music`→gen / `sep` / `turn` / `asr` / `vad` / `s2s` / `tts,clon,vdes` /
+    `speaker`→spk）。新族 spec 请求选项均为标量（enum/float/int/path/string/bool），
+    无 `*_list` 数组选项，高层 serde 结构无需改。
+  - 已同步 `audio-cpp/src/types.rs`：新增 13 个枚举变体（`as_str()` 与上游 family 一致）
+    + `from_path()` 关键词 + `From<&str>`（连字符别名）。**关键词前置陷阱**：
+    `irodori_tts_v5`/`dialogue_sidon2`/`gigaam_vad`/`magenta_realtime_3` 须排在裸
+    `irodori`/`sidon`/`gigaam`/`magenta` 之前；`fish_atd` 权重名
+    `Fish-Realtime1-Mini-ATD-*` 含 `fish-realtime` 子串，改用专有 `mini-atd` 前置命中，
+    Thinker 权重落到 `fish-realtime`。两个 Cargo.toml 新增 13 个 `model-*` feature
+    （build.rs 自动映射）。`model_family_roundtrip`/`model_family_from_path` 测试含
+    上游真实权重名与 4 条反向断言，全过。
+  - 计数同步：`README.md`（3 处）/`audio-cpp-sys/README.md`/两个 Cargo.toml 族数
+    统一到 **180**；重跑 `pwsh -File scripts/gen-models-doc.ps1` 刷新 `docs/models.md`
+    （**180** 族 + 2 内置 VAD，with upstream doc 149，missing zh desc = 0），
+    `scripts/model-desc-zh.tsv` 补 13 条中文简介。
+  - 验证：`cargo fmt --all -- --check` + `cargo build --workspace`（2m13s，build.rs
+    跟踪 submodule HEAD 正常触发 C++ 重编）+ `cargo test --workspace`（32 lib + 12 doc 全过）
+    + `BUILD_DEBUG=1 cargo check -p audio-cpp-sys --no-default-features --features
+    custom-models,model-ace-music,model-fish-atd,model-fish-realtime,model-wespeaker,
+    model-redimnet`（CMakeCache `AUDIOCPP_MODELS=ace_music,fish_atd,fish_realtime,
+    redimnet,wespeaker` 映射通过）。4 条 prebuilt 依赖 manifest unused 警告为既有。
+  - 注意：`metadata.json.audio_commit` 与新 HEAD 不一致会强制回落源码构建，属预期；
+    `cargo publish`/tag/Release/预编译资产上传均属第 6 节发布操作，须用户显式下达，本次未执行。
 - **升级 `5e7273db`→`d09b2d78`（main）审查结论**：
   - diff 共 1064 文件（+33.7k/-59.7k，55 个提交），绝大多数为上游客观测试清理
     （warmbench / 过时测试批量删除）、`tools/gguf` 权重准备脚本归拢与

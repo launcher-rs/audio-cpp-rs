@@ -169,3 +169,16 @@ qwen_audio_jev	Qwen Audio Jev 音频决策（Qwen-Audio-3.1-Jev-Tiny 编码器 +
 reverb	Reverb 声音克隆 TTS（297M 参数零样本克隆，OmniVoice 剪枝重训 + 前缀缓存掩码扩散采样，7 种语言，仅离线）。
 talkinghead	Talkinghead 肖像动画（Ditto 蒸馏版，HuBERT 学生 + 一步运动生成器，task `gen` 即 `sfx`）。
 yingmusic_singer_plus	YingMusic Singer Plus 歌唱合成（旋律音频 + 新歌词 + 参考音色的 singing synthesis，task `gen` 即 `audio_generation`）。
+ace_music	ACE Music V1 Flash 音乐生成（ACE-Step 系音频 codec 潜在扩散 + 25Hz 语义 codec，歌词条件/器乐，task `music` 即 `gen`，离线+流式）。
+dbs	DBS 双频段语音降噪（Tiger/BSRNN DNR 两档权重，task `sep` 仅离线）。
+dialogue_sidon2	Dialogue Sidon2 对话语音修复（Sidon v0.1 继任，task `sep` 仅离线）。
+fish_atd	Fish Realtime ATD 轮次完成检测（Fish Speech Realtime1 Mini，与 fish_realtime 共享 target，task `turn` 仅离线）。
+fish_realtime	Fish Realtime1 Mini Thinker 实时 ASR（MoE Thinker，task `asr`，离线+流式）。
+gigaam_vad	GigaAM VAD 长语音活动检测（复用 gigaam_asr Conformer，task `vad` 仅离线）。
+haru	Haru 语音到语音模型（社区 4B / 122B-A10B 两档，task `s2s`，离线+流式）。
+irodori_tts_v5	Irodori-TTS v5 语音合成（第五代，LoRA adapter 经共享 PEFT 导入，task `tts`/`clon`/`design`，离线+流式）。
+longcat_audiodit2	LongCat-AudioDiT2 语音合成/克隆（音频 DiT v2，NAR 3.5B，task `tts`/`clon` 仅离线）。
+magenta_realtime_3	Magenta RealTime 3 音乐生成（Google Magenta 实时音乐生成 base 权重，task `music` 即 `gen`，离线+流式）。
+overtone	Overtone 语音到语音转换（base/small 两档，GGUF + safetensors，task `s2s` 仅离线）。
+redimnet	ReDimNet2+ LMFT 说话人嵌入（与 wespeaker 共享 speaker_encoders target，task `spk` 仅离线）。
+wespeaker	WeSpeaker ResNet34-LM 说话人嵌入（与 redimnet 共享 speaker_encoders target，task `spk` 仅离线）。

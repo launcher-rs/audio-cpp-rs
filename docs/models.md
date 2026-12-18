@@ -11,7 +11,7 @@
 > GGUF 加载时通常须**显式传 `family_hint`**（引擎自动探测可能误判），用法见 [audio-cpp/README.md](../audio-cpp/README.md)。
 > 上游“状态”为 audio.cpp 的成熟度标注：稳定（`supported`）/ 实验（`experimental`）/ 社区（`community`）/ 测试（`testing`）/ 开发中（`wip`），仅供参考。
 
-共收录 **167** 个上游模型族，另有 **2** 个内置 VAD 模型（随引擎编译、权重已 vendored，无需下载）。
+共收录 **180** 个上游模型族，另有 **2** 个内置 VAD 模型（随引擎编译、权重已 vendored，无需下载）。
 
 ## 内置模型（开箱即用，无需下载权重）
 
@@ -24,12 +24,12 @@
 
 | 分类 | 数量 | 跳转 |
 |---|---|---|
-| 语音识别（ASR） | 42 | [跳转](#cat-asr) |
-| 语音合成（TTS） | 61 | [跳转](#cat-tts) |
+| 语音识别（ASR） | 43 | [跳转](#cat-asr) |
+| 语音合成（TTS） | 64 | [跳转](#cat-tts) |
 | 语音转换 / 声音克隆（VC） | 5 | [跳转](#cat-voice_conversion) |
 | 语音分析（VAD · 说话人分离 · 对齐 · 分类 · 唤醒 · 轮次检测） | 11 | [跳转](#cat-speech_analysis) |
-| 音频工具（降噪 / 修复 / 超分 / 源分离 / 转谱） | 27 | [跳转](#cat-audio_tools) |
-| 音频与音乐生成 | 18 | [跳转](#cat-audio_generation) |
+| 音频工具（降噪 / 修复 / 超分 / 源分离 / 转谱） | 34 | [跳转](#cat-audio_tools) |
+| 音频与音乐生成 | 20 | [跳转](#cat-audio_generation) |
 | 其他社区模型 | 3 | [跳转](#cat-community) |
 
 <a id="cat-asr"></a>
@@ -45,10 +45,11 @@
 | `canary_asr` | Canary 180M Flash | `asr` | 离线 | en, de, es, fr | 稳定（supported） | `model-canary-asr` | NVIDIA Canary 多语语音识别与语音翻译。 |
 | `citrinet_asr` | Citrinet ASR | `asr` | 离线 | en | 稳定（supported） | `model-citrinet-asr` | NVIDIA Citrinet 端到端英文 ASR，卷积 CTC 结构，适合短语音转写。 |
 | `cohere_asr` | Cohere Transcribe | `asr` | 离线 | en, fr, de, es, it, pt, nl, pl …（共 14 种） | 稳定（supported） | `model-cohere-asr` | Cohere 多语语音转写，支持标点控制。 |
-| `cohere_asr2` | Cohere Transcribe 2.0 | `asr` `align` | 离线 | en, fr, de, es, it, pt, nl, pl …（共 14 种） | 稳定（supported） | `model-cohere-asr2` | Cohere Transcribe 2.0 / Nano 多语 ASR（Cohere ASR 继任者）：支持 opt-in beam search 与多语文本规范化，仅离线。 |
+| `cohere_asr2` | Cohere Transcribe 2.0 | `asr` `align` | 离线 + 流式 | en, fr, de, es, it, pt, nl, pl …（共 14 种） | 稳定（supported） | `model-cohere-asr2` | Cohere Transcribe 2.0 / Nano 多语 ASR（Cohere ASR 继任者）：支持 opt-in beam search 与多语文本规范化，仅离线。 |
 | `confucius4_r2t2` | Confucius4-R2T2 | `asr` | 离线 + 流式 | zh, en, yue, ar, de, fr, es, pt …（共 30 种） | 社区（community） | `model-confucius4-r2t2` | 网易有道 Confucius4-R2T2 实时 ASR：Qwen3-ASR 微调 + 最长稳定前缀（LSP）流式，80ms–2s 分块，支持上下文/热词提示，覆盖 30 语。 |
 | `crisperwhisper` | CrisperWhisper 2.0 | `asr` `align` | 离线 + 流式 | af, am, ar, as, az, ba, be, bg …（共 99 种） | 稳定（supported） | `model-crisperwhisper` | 基于 Whisper 的逐字（verbatim）与意图转写。 |
 | `edda_asr` | Edda ASR | `asr` | 离线 + 流式 | da | 实验（experimental） | `model-edda-asr` | Edda v0.2 丹麦语 Whisper-large-v3 识别，可选 DFlash2 无损投机解码 drafter 大幅提速，离线+流式（每块出完整结果）。 |
+| `fish_realtime` | Fish Audio Realtime1-Mini Thinker | `asr` | 离线 + 流式 | 自动检测 | 实验（experimental） | `model-fish-realtime` | Fish Realtime1 Mini Thinker 实时 ASR（MoE Thinker，task `asr`，离线+流式）。 |
 | `fluid_speech` | Fluid Speech Pro | `asr` | 离线 + 流式 | bg, cs, da, de, el, en, es, et …（共 25 种） | 社区（community） | `model-parakeet-tdt` / `model-phonon2-asr` / `model-underdog-bark3` / `model-haas-asr` / `model-fluid-speech` | Fluid Speech Pro ASR（Parakeet-TDT 0.6B v3 微调，25 种欧洲语言，自动语言检测）：离线全上下文/有界长音频/缓冲流式。 |
 | `fun_asr_nano` | Fun-ASR-Nano | `asr` | 离线 | 自动检测, zh, en, ja | 开发中（wip） | `model-fun-asr-nano` | FunAudioLLM Fun-ASR-Nano-2512 离线多语识别。 |
 | `gigaam_asr` | GigaAM ASR | `asr` | 离线 + 流式 | ru, en, kk, ky, uz, be, fr, es …（共 21 种） | 稳定（supported） | `model-gigaam-asr` | GigaAM v3 / 多语 Conformer 识别，CTC 或 RNN-T 解码。 |
@@ -108,17 +109,20 @@
 | `fish_drama3` | Fish Audio Drama 3 | `tts` `clon` | 离线 + 流式 | 自动检测 | 实验（experimental） | `model-fish-drama3` | Fish Audio Drama 3 原生 MoE 语音生成、声音克隆与续写。 |
 | `gigaedge_tts` | GigaEdge TTS | `tts` | 离线 + 流式 | ru | 社区（community） | `model-gigaedge-tts` | GigaEdge TTS（俄语紧凑 VITS 语音合成，BERT 韵律特征 + 内置两音色 + 俄语文本规范化，仅离线）。 |
 | `glm_tts` | GLM-TTS | `tts` `clon` | 离线 | zh, en | 社区（community） | — | 社区中英零样本合成与克隆：原生 Llama + Whisper-VQ + Flow/DiT + CAMPPlus + HiFT。 |
-| `gradium_phonon` | Gradium Phonon | `tts` | 离线 + 流式 | en, fr, de, es, pt | 实验（experimental） | `model-gradium-phonon` | Gradium Phonon 31M 英文 TTS（复用 PocketTTS 运行时）：Mimi codec + flow 声学模型，预置 default 音色，支持导出/复用 voice state 与流式输出。 |
+| `gradium_phonon` | Gradium Phonon | `tts` | 离线 + 流式 | en, fr, de, es, pt, ar, nl, fi …（共 15 种） | 实验（experimental） | `model-gradium-phonon` | Gradium Phonon 31M 英文 TTS（复用 PocketTTS 运行时）：Mimi codec + flow 声学模型，预置 default 音色，支持导出/复用 voice state 与流式输出。 |
+| `haru` | Haru | `s2s` | 离线 + 流式 | en, es, pt, de, fr, zh, ja, ru, ko | 实验（experimental） | `model-haru` | Haru 语音到语音模型（社区 4B / 122B-A10B 两档，task `s2s`，离线+流式）。 |
 | `higgs_audio_tts` | Higgs Audio v3 TTS | `tts` `clon` | 离线 + 流式 | 100+ 种语言 | 稳定（supported） | — | Boson AI 对话式 TTS，覆盖 100+ 语言，零样本克隆，行内控制情感、风格、韵律、停顿与音效。 |
 | `index_tts2` | IndexTTS2 | `tts` `clon` | 离线 + 流式 | zh, en, ja, es, ar | 稳定（supported） | — | IndexTTS2 零样本 TTS：克隆、情感-说话人解耦、文本或音频情感控制、显式时长控制；v2 覆盖中英，v2.5 增加日/西/阿等多语 tiktoken 分词。 |
 | `inflect_v2` | Inflect Micro v2 | `tts` | 离线 | en | 社区（community） | — | 紧凑英文 VITS TTS，原生 GGML 推理 + 外部 eSpeak-ng 音素化。 |
 | `irodori_tts` | Irodori-TTS | `tts` `clon` `vdes` | 离线 + 流式 | ja | 稳定（supported） | `model-irodori-tts` | 日语 TTS：基于 RF-DiT 连续音频潜表示，支持零样本克隆、自动时长预测、多模态声音设计与 emoji 风格控制。 |
+| `irodori_tts_v5` | Irodori-TTS v5 | `tts` `clon` `vdes` | 离线 + 流式 | ja | 实验（experimental） | `model-irodori-tts-v5` | Irodori-TTS v5 语音合成（第五代，LoRA adapter 经共享 PEFT 导入，task `tts`/`clon`/`design`，离线+流式）。 |
 | `kale_tts` | kale-tts-1 | `tts` | 离线 | en-us, en-gb | 社区（community） | `model-kale-tts` | kale-tts-1 英文 TTS（社区）：nano 7.5M / tiny 45.7M，10 个预置音色，自带词表前端、eSpeak-ng 仅读数字与生词，仅离线。 |
 | `kitten_tts` | KittenTTS | `tts` | 离线 | en, de, es, it, pt, ru, hi, fr …（共 16 种） | 社区（community） | `model-kitten-tts` | KittenTTS Mini 0.8 英文 TTS，8 个内置音色，共享 eSpeak-ng 音素化。 |
 | `kitten_tts2` | Kitten TTS 2 | `tts` `clon` | 离线 | en, ar, zh, fr, de, hi, it, pt …（共 16 种） | 实验（experimental） | `model-kitten-tts2` | Kitten TTS 2 多语生成：Qwen3 语音生成 + S3 meanflow 解码 + 参考音频克隆。 |
 | `kokoro_tts` | Kokoro 82M | `tts` | 离线 + 流式 | en-us, en-gb, es, fr-fr, hi, it, ja, pt-br, zh | 社区（community） | `model-kokoro-tts` | Kokoro 82M 多语 TTS，54 个预置音色，优化 CPU 推理，共享 eSpeak-ng 音素化。 |
 | `kugelaudio` | KugelAudio-0-Open | `tts` `clon` | 离线 + 流式 | en, de, fr, es, it, pt, nl, pl …（共 23 种） | 实验（experimental） | `model-kugelaudio` | KugelAudio TTS，内置预置音色，支持增量音频输出。 |
 | `libra_tts` | Libra-TTS | `tts` | 离线 + 流式 | en, zh, ja, ko, de, fr, es, it …（共 16 种） | 实验（experimental） | `model-libra-tts` | Libra TTS（16 语言预设音色合成，支持说话风格，仅离线）。 |
+| `longcat_audiodit2` | LongCat-AudioDiT2 NAR 3.5B DMDR | `tts` `clon` | 离线 | en, zh | 实验（experimental） | `model-longcat-audiodit2` | LongCat-AudioDiT2 语音合成/克隆（音频 DiT v2，NAR 3.5B，task `tts`/`clon` 仅离线）。 |
 | `m5_tts` | M5-TTS | `tts` `clon` | 离线 + 流式 | zh, yue, zh-Sichuan, en, de, fr, ja, ko | 实验（experimental） | `model-m5-tts` | M5-TTS 多语自回归 TTS（实验性）：Qwen3 speech codec 解码，8 种语言/方言，含 CustomVoice 预置音色与参考音频克隆，离线+流式。 |
 | `magpie_tts` | MagpieTTS Multilingual 357M | `tts` | 离线 | ar-AE, ar-MSA, ar-SA, de, en, es, fr, hi …（共 13 种） | 稳定（supported） | `model-magpie-tts` | NVIDIA MagpieTTS 多语 TTS：由文本生成 NanoCodec 音频 token（内置说话人上下文嵌入 + 纯解码器 Transformer + 自回归局部 Transformer），再解码为波形。 |
 | `maya1` | Maya1 | `tts` `vdes` | 离线 | en | 稳定（supported） | `model-maya1` | Maya Research 3B 表现力英文 TTS，支持自然语言声音设计与行内情感控制。 |
@@ -200,8 +204,12 @@
 | `bs_roformer` | BS-RoFormer | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-roformer` | BS-RoFormer 音乐分离：在显式非重叠频带上估计人声，并从混音推导伴奏。 |
 | `builtin_audio_utils` | Built-in Audio Utilities | `s2s` | 离线 | 自动检测 | 实验（experimental） | `model-builtin-audio-utils` | 内置降噪 / 增强 / 超分工具（权重需另行下载）。 |
 | `controlfoley` | ControlFoley | `gen` | 离线 | 自动检测 | 实验（experimental） | `model-controlfoley` | 多模态 Foley 音效生成模型。 |
+| `dbs` | DBS | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-dbs` | DBS 双频段语音降噪（Tiger/BSRNN DNR 两档权重，task `sep` 仅离线）。 |
 | `dettato` | Dettato | `midi` | 离线 | 音乐 | 实验（experimental） | `model-dettato` | Dettato 28M 音频转 MIDI（实验性）：多乐器音符检测 + evidence 修复 + 乐器分组 + 鼓转录，输出多轨 MIDI 或 JSON 音符事件，仅离线。 |
+| `dialogue_sidon2` | DialogueSidon2 | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-dialogue-sidon2` | Dialogue Sidon2 对话语音修复（Sidon v0.1 继任，task `sep` 仅离线）。 |
 | `firered_vad` | FireRed VAD | `vad` | 离线 + 流式 | 语言无关 | 实验（experimental） | `model-firered-vad` | FireRed DFSMN 语音活动检测，含离线与因果 Stream-VAD 两种权重。 |
+| `fish_atd` | Fish Audio Realtime1-Mini ATD | `turn` | 离线 + 流式 | 自动检测 | 实验（experimental） | `model-fish-atd` / `model-fish-realtime` | Fish Realtime ATD 轮次完成检测（Fish Speech Realtime1 Mini，与 fish_realtime 共享 target，task `turn` 仅离线）。 |
+| `gigaam_vad` | GigaAM VAD | `vad` | 离线 | 语言无关 | 实验（experimental） | `model-gigaam-vad` | GigaAM VAD 长语音活动检测（复用 gigaam_asr Conformer，task `vad` 仅离线）。 |
 | `htdemucs` | HTDemucs | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-demucs` | HTDemucs 音乐分离：波形+频谱 Transformer，分为人声 / 鼓 / 贝斯 / 伴奏。 |
 | `htdemucs_6stems` | HTDemucs 6-stem | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-demucs` | HTDemucs 6 轨分离：波形+频谱 Transformer，分为鼓 / 贝斯 / 人声 / 其他 / 吉他 / 钢琴。 |
 | `mel_band_roformer` | Mel-Band RoFormer | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-roformer` | Mel-Band RoFormer 分离：mel 尺度重叠频带 + RoFormer 注意力，估计人声 / 鼓 / 伴奏等。 |
@@ -210,8 +218,10 @@
 | `mossformer2` | MossFormer2 | `sep` `s2s` | 离线 | 语言无关 | 稳定（supported） | `model-mossformer2` | MossFormer2 16kHz 重叠语音分离。 |
 | `muscriptor` | MuScriptor | `midi` | 离线 + 流式 | 音乐 | 稳定（supported） | — | MuScriptor 音频转符号：把音乐音频转为符号音符事件或 MIDI，支持乐器约束、采样、beam 搜索、批量分块与流式最终结果输出。 |
 | `open_wake_word` | OpenWakeWord | `wake` | 离线 + 流式 | en | 实验（experimental） | `model-open-wake-word` | OpenWakeWord 唤醒词检测：共享语音嵌入 CNN + 分类器，英文 "alexa"。 |
+| `overtone` | Overtone | `s2s` | 离线 | 语言无关 | 实验（experimental） | `model-overtone` | Overtone 语音到语音转换（base/small 两档，GGUF + safetensors，task `s2s` 仅离线）。 |
 | `pulsevad` | PulseVAD | `vad` | 离线 | 语言无关 | 稳定（supported） | `model-pulsevad` | 16kHz 单声道语音活动检测，提供 2.1K 学生与 81K 教师权重。 |
 | `realtime_reuse` | Real-time RE-USE | `s2s` | 离线 + 流式 | 语言无关 | 稳定（supported） | `model-realtime-reuse` | Real-time RE-USE 因果通用语音修复（RE-USE 的实时流式变体）：exit layer 与 lookahead 可选，语言无关，离线+流式。 |
+| `redimnet` | ReDimNet2+ LMFT | `spk` | 离线 | 语言无关 | 实验（experimental） | `model-redimnet` / `model-wespeaker` | ReDimNet2+ LMFT 说话人嵌入（与 wespeaker 共享 speaker_encoders target，task `spk` 仅离线）。 |
 | `reuse` | RE-USE | `s2s` | 离线 | 语言无关 | 稳定（supported） | `model-reuse` | RE-USE 采样率无关语音修复，双向 Mamba。 |
 | `rosvot` | ROSVOT | `midi` | 离线 | 音乐 | 稳定（supported） | `model-rosvot` | ROSVOT 歌声转符号谱（supported）：音符音高/时值与词对齐 MIDI 转写，ROSVOT + RWBD + RMVPE 三模型，输出 MIDI 或 JSON 音符事件。 |
 | `sam_audio` | SAM Audio | `s2s` | 离线 | 语言无关 | 稳定（supported） | `model-sam-audio` | 提示条件音频分离。 |
@@ -222,6 +232,7 @@
 | `tf_gridnet` | TF-GridNet | `sep` | 离线 | 语言无关 | 稳定（supported） | `model-tf-gridnet` | TF-GridNet 时频重叠语音分离。 |
 | `universr` | UniverSR | `s2s` | 离线 | 语言无关 | 稳定（supported） | `model-universr` | UniverSR：复数 STFT 流匹配音频超分至 48kHz。 |
 | `voice_isolator` | Voice Isolator v1 | `s2s` | 离线 + 流式 | 语言无关 | 稳定（supported） | `model-voice-isolator` | Voice Isolator v1（Inworld 48kHz 人声隔离）：realtime 因果检查点支持离线+流式（可调 lookahead），offline 双向检查点仅离线，语言无关。 |
+| `wespeaker` | WeSpeaker ResNet34-LM | `spk` | 离线 | 语言无关 | 实验（experimental） | `model-redimnet` / `model-wespeaker` | WeSpeaker ResNet34-LM 说话人嵌入（与 redimnet 共享 speaker_encoders target，task `spk` 仅离线）。 |
 
 <a id="cat-audio_generation"></a>
 
@@ -231,6 +242,7 @@
 
 | 族 | 模型 | 任务 | 模式 | 语言 | 状态 | 专用 feature | 简介 |
 |---|---|---|---|---|---|---|---|
+| `ace_music` | ACE Music V1 Flash | `gen` | 离线 + 流式 | 自动检测 | 实验（experimental） | `model-ace-music` | ACE Music V1 Flash 音乐生成（ACE-Step 系音频 codec 潜在扩散 + 25Hz 语义 codec，歌词条件/器乐，task `music` 即 `gen`，离线+流式）。 |
 | `ace_step` | ACE-Step | `gen` | 离线 | 50+ 种语言 | 稳定（supported） | — | 开源 ACE-Step 1.5 音乐生成模型，支持 50+ 语言的文生音乐与歌词转歌，并提供翻唱、重绘、续写、分轨、人声转伴奏等编辑路径。 |
 | `ditto` | DITTO | `gen` | 离线 + 流式 | 语言无关 | 稳定（supported） | `model-ditto` | Ditto 音频驱动说话肖像生成（社区）：完整 DITTO 面部运动 + LivePortrait 渲染，task `gen`（别名 `sfx`）仅离线。 |
 | `foundation_1` | Foundation-1 | `gen` | 离线 | en | 实验（experimental） | `model-foundation-1` | Foundation 1 音乐生成（文本条件立体声乐器与音乐 loop 生成；task `gen` 即 `audio_generation`）。 |
@@ -238,6 +250,7 @@
 | `latentsync` | LatentSync 1.6 | `gen` | 离线 | 自动检测 | 实验（experimental） | `model-latentsync` | LatentSync 1.6 音频驱动唇形同步：按输入语音改写参考视频中的人脸口型（实验性，需 FFmpeg）。 |
 | `liveavatar` | LiveAvatar | `gen` | 离线 + 流式 | 自动检测 | 实验（experimental） | `model-liveavatar` | LiveAvatar 音频驱动数字人视频生成（Wan2.2 S2V 架构）。 |
 | `magenta_realtime_2` | Magenta RealTime 2 | `gen` | 离线 + 流式 | 自动检测 | 实验（experimental） | `model-magenta-realtime-2` | Google Magenta RealTime 2 帧自回归立体声音乐生成（实验性）：文本 / 音频风格 / MIDI（pianoroll_file）条件，按帧生成，离线+流式，含 small 与 base 两档权重。 |
+| `magenta_realtime_3` | Magenta RealTime 3 | `gen` | 离线 + 流式 | 自动检测 | 稳定（supported） | `model-magenta-realtime-3` | Magenta RealTime 3 音乐生成（Google Magenta 实时音乐生成 base 权重，task `music` 即 `gen`，离线+流式）。 |
 | `midashenglm_gen` | MiDashengLM-Gen | `gen` | 离线 | 自动检测 | 实验（experimental） | `model-midashenglm-gen` | DashengLM 生成式音频模型，支持语音、音乐、音效与环境声提示生成。 |
 | `minimax_h3` | MiniMax-H3 | `tts` `gen` | 离线 | 自动检测 | 实验（experimental） | — | MiniMax-H3 文生音视频（官方 T2VA 管线）：Qwen3-VL 文本条件 + 音视频联合 DiT 去噪 + MiniMax-H3 音视频 VAE 解码。 |
 | `minimax_music3` | MiniMax Music 3 | `gen` | 离线 | 自动检测 | 实验（experimental） | `model-minimax-music3` | MiniMax Music 3 文生音乐，支持歌词条件。 |
@@ -266,6 +279,7 @@
 
 下列模型族在上游 `docs/models/` 有专门的说明页（模型结构、转换脚本、权重来源与效果评测）：
 
+- [`ace_music`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/ace_music.md) — ACE Music V1 Flash
 - [`ace_step`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/ace_step.md) — ACE-Step
 - [`apollo`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/apollo.md) — Apollo
 - [`ast_audioset`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/ast_audioset.md) — AST AudioSet
@@ -283,7 +297,9 @@
 - [`controlfoley`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/controlfoley.md) — ControlFoley
 - [`cosyvoice3`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/cosyvoice3.md) — CosyVoice3
 - [`crisperwhisper`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/crisperwhisper.md) — CrisperWhisper 2.0
+- [`dbs`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/dbs.md) — DBS
 - [`dettato`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/dettato.md) — Dettato
+- [`dialogue_sidon2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/dialogue_sidon2.md) — DialogueSidon2
 - [`ditto`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/ditto.md) — DITTO
 - [`dots_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/dots_tts.md) — DotTTS
 - [`earshot_vad`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/earshot_vad.md) — Earshot VAD
@@ -300,6 +316,7 @@
 - [`foundation_1`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/foundation_1.md) — Foundation-1
 - [`fun_asr_nano`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/fun_asr_nano.md) — Fun-ASR-Nano
 - [`gigaam_asr`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/gigaam_asr.md) — GigaAM ASR
+- [`gigaam_vad`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/gigaam_vad.md) — GigaAM VAD
 - [`gigaedge_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/gigaedge_tts.md) — GigaEdge TTS
 - [`glm_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/glm_tts.md) — GLM-TTS
 - [`gradium_phonon`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/gradium_phonon.md) — Gradium Phonon
@@ -312,6 +329,7 @@
 - [`index_tts2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/index_tts2.md) — IndexTTS2
 - [`inflect_v2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/inflect_v2.md) — Inflect Micro v2
 - [`irodori_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/irodori_tts.md) — Irodori-TTS
+- [`irodori_tts_v5`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/irodori_tts_v5.md) — Irodori-TTS v5
 - [`kale_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kale_tts.md) — kale-tts-1
 - [`kitten_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kitten_tts.md) — KittenTTS
 - [`kitten_tts2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/kitten_tts2.md) — Kitten TTS 2
@@ -323,8 +341,10 @@
 - [`lfm2_audio`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/lfm2_audio.md) — LFM2.5-Audio
 - [`lfm3_audio`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/lfm3_audio.md) — LFM3-Audio
 - [`liveavatar`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/liveavatar.md) — LiveAvatar
+- [`longcat_audiodit2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/longcat_audiodit2.md) — LongCat-AudioDiT2 NAR 3.5B DMDR
 - [`m5_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/m5_tts.md) — M5-TTS
 - [`magenta_realtime_2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/magenta_realtime_2.md) — Magenta RealTime 2
+- [`magenta_realtime_3`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/magenta_realtime_3.md) — Magenta RealTime 3
 - [`magpie_tts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/magpie_tts.md) — MagpieTTS Multilingual 357M
 - [`maya1`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/maya1.md) — Maya1
 - [`meanvc2`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/meanvc2.md) — MeanVC2
@@ -355,6 +375,7 @@
 - [`omnivoice`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/omnivoice.md) — OmniVoice
 - [`open_wake_word`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/open_wake_word.md) — OpenWakeWord
 - [`outetts`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/outetts.md) — Llama-OuteTTS 1.0
+- [`overtone`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/overtone.md) — Overtone
 - [`owsm`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/owsm.md) — OWSM
 - [`owsm_ctc`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/owsm_ctc.md) — OWSM-CTC
 - [`parakeet_tdt`](https://github.com/0xShug0/audio.cpp/blob/main/docs/models/parakeet_tdt.md) — Parakeet-TDT 0.6B v3
